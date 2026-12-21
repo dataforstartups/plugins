@@ -1,0 +1,140 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, rmSync, writeFileSync, readFileSync, symlinkSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { validatePlugin } from "./validate.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "..");
+
+function makeFixture() {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "dfs-plugin-test-"));
+  cpSync(path.join(REPO_ROOT, "plugin.json"), path.join(dir, "plugin.json"));
+  cpSync(path.join(REPO_ROOT, "mcp.json"), path.join(dir, "mcp.json"));
+  cpSync(path.join(REPO_ROOT, "assets"), path.join(dir, "assets"), { recursive: true });
+  cpSync(path.join(REPO_ROOT, "skills"), path.join(dir, "skills"), { recursive: true });
+  return dir;
+}
+
+test("repository plugin package passes all validation checks", () => {
+  const result = validatePlugin(REPO_ROOT);
+  assert.equal(result.ok, true, `Expected pass, got errors: ${result.errors.join("; ")}`);
+  assert.equal(result.primaryMcpUrl, "https://api.dataforstartups.io/mcp");
+});
+
+test("rejects unknown top-level field in plugin.json", () => {
+  const dir = makeFixture();
+  try {
+    const manifest = JSON.parse(readFileSync(path.join(dir, "plugin.json"), "utf8"));
+    manifest.unexpectedField = true;
+    writeFileSync(path.join(dir, "plugin.json"), JSON.stringify(manifest, null, 2));
+
+    const result = validatePlugin(dir);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some((e) => e.includes("plugin.json")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("rejects embedded auth token headers in mcp.json", () => {
+  const dir = makeFixture();
+  try {
+    const mcp = JSON.parse(readFileSync(path.join(dir, "mcp.json"), "utf8"));
+    mcp.mcpServers.dataforstartups.headers = { Authorization: "Bearer secret-token" };
+    writeFileSync(path.join(dir, "mcp.json"), JSON.stringify(mcp, null, 2));
+
+    const result = validatePlugin(dir);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some((e) => e.includes("must not distribute tokens or secrets")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("rejects non-HTTPS remote MCP URL", () => {
+  const dir = makeFixture();
+  try {
+    const mcp = JSON.parse(readFileSync(path.join(dir, "mcp.json"), "utf8"));
+    mcp.mcpServers.dataforstartups.url = "http://api.dataforstartups.io/mcp";
+    writeFileSync(path.join(dir, "mcp.json"), JSON.stringify(mcp, null, 2));
+
+    const result = validatePlugin(dir);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some((e) => e.includes("must use https")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("rejects skill frontmatter name mismatching directory name", () => {
+  const dir = makeFixture();
+  try {
+    const skillPath = path.join(dir, "skills", "dataforstartups", "SKILL.md");
+    const content = readFileSync(skillPath, "utf8").replace(
+      "name: dataforstartups",
+      "name: wrong-name",
+    );
+    writeFileSync(skillPath, content);
+
+    const result = validatePlugin(dir);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some((e) => e.includes("must match parent directory")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("rejects MCP endpoint mismatch between mcp.json and SKILL.md", () => {
+  const dir = makeFixture();
+  try {
+    const skillPath = path.join(dir, "skills", "dataforstartups", "SKILL.md");
+    const content = readFileSync(skillPath, "utf8").replace(
+      "https://api.dataforstartups.io/mcp",
+      "https://staging.dataforstartups.io/mcp",
+    );
+    writeFileSync(skillPath, content);
+
+    const result = validatePlugin(dir);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some((e) => e.includes("MCP endpoint mismatch")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("rejects symlink escaping plugin root", () => {
+  const dir = makeFixture();
+  try {
+    const outsideFile = path.join(os.tmpdir(), `outside-${Date.now()}.png`);
+    writeFileSync(outsideFile, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    rmSync(path.join(dir, "assets", "icon.png"));
+    symlinkSync(outsideFile, path.join(dir, "assets", "icon.png"));
+
+    const result = validatePlugin(dir);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some((e) => e.includes("resolves outside plugin root")));
+    rmSync(outsideFile, { force: true });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("checks website skill endpoint parity when websiteSkillPath is provided", () => {
+  const dir = makeFixture();
+  const websiteSkill = path.join(dir, "website-skill.md");
+  try {
+    writeFileSync(websiteSkill, "URL: https://other.dataforstartups.io/mcp\n");
+    const failResult = validatePlugin(dir, { websiteSkillPath: websiteSkill });
+    assert.equal(failResult.ok, false);
+    assert.ok(failResult.errors.some((e) => e.includes("website skill endpoint mismatch")));
+
+    writeFileSync(websiteSkill, "URL: https://api.dataforstartups.io/mcp\n");
+    const passResult = validatePlugin(dir, { websiteSkillPath: websiteSkill });
+    assert.equal(passResult.ok, true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
