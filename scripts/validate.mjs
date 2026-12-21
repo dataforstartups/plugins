@@ -75,14 +75,31 @@ function parseFrontmatter(content) {
   return { fields, body };
 }
 
-function extractMcpUrls(markdown) {
-  const candidates = markdown.match(/https?:\/\/[^\s`"'<>)\]]+/g) ?? [];
+function getBaseDomain(hostname) {
+  const parts = hostname.toLowerCase().split(".");
+  return parts.length >= 2 ? parts.slice(-2).join(".") : hostname.toLowerCase();
+}
+
+function extractMcpUrls(markdown, primaryMcpUrl) {
+  const baseDomain = primaryMcpUrl ? getBaseDomain(new URL(primaryMcpUrl).hostname) : null;
+  const regex = /(\*\*|__|~~|\*|_|~)?(https?:\/\/[^\s`"'<>)\]]+)/g;
   const results = [];
-  for (const raw of candidates) {
-    const cleaned = raw.replace(/[.,;:*_~]+$/, "");
+  for (const match of markdown.matchAll(regex)) {
+    const prefix = match[1] ?? "";
+    let cleaned = match[2];
+    if (prefix && cleaned.endsWith(prefix)) {
+      cleaned = cleaned.slice(0, -prefix.length);
+    }
+    cleaned = cleaned.replace(/[.,;:]+$/, "");
     try {
       const parsed = new URL(cleaned);
-      if (/(^|\/)mcp(\/|$)/.test(parsed.pathname)) {
+      if (baseDomain) {
+        const host = parsed.hostname.toLowerCase();
+        if (host !== baseDomain && !host.endsWith(`.${baseDomain}`)) {
+          continue;
+        }
+      }
+      if (/(^|\/)mcp($|[/_])/.test(parsed.pathname)) {
         results.push(cleaned);
       }
     } catch {
@@ -308,7 +325,7 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
       }
 
       if (primaryMcpUrl) {
-        const urls = extractMcpUrls(content);
+        const urls = extractMcpUrls(content, primaryMcpUrl);
         if (urls.length === 0) {
           errors.push(
             `skills/${child.name}/SKILL.md: must reference the remote MCP endpoint (${primaryMcpUrl})`,
@@ -330,7 +347,7 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
   const installDocPath = path.join(rootDir, "docs", "INSTALLATION.md");
   if (primaryMcpUrl && existsSync(installDocPath)) {
     const installContent = readFileSync(installDocPath, "utf8");
-    const docUrls = extractMcpUrls(installContent);
+    const docUrls = extractMcpUrls(installContent, primaryMcpUrl);
     for (const url of docUrls) {
       if (url !== primaryMcpUrl) {
         errors.push(`docs/INSTALLATION.md: MCP endpoint mismatch (${url} !== ${primaryMcpUrl})`);
@@ -344,7 +361,7 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
       errors.push(`website skill not found at ${options.websiteSkillPath}`);
     } else {
       const websiteContent = readFileSync(options.websiteSkillPath, "utf8");
-      const websiteUrls = extractMcpUrls(websiteContent);
+      const websiteUrls = extractMcpUrls(websiteContent, primaryMcpUrl);
       if (websiteUrls.length === 0) {
         errors.push(`${options.websiteSkillPath}: no MCP endpoint URL found`);
       } else {

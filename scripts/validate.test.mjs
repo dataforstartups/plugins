@@ -223,7 +223,15 @@ test("checks website skill endpoint parity when websiteSkillPath is provided", (
     assert.equal(prefixFail.ok, false);
     assert.ok(prefixFail.errors.some((e) => e.includes("/api/v1/mcp")));
 
-    writeFileSync(websiteSkill, "URL: **https://api.dataforstartups.io/mcp**\n");
+    writeFileSync(websiteSkill, "URL: `https://api.dataforstartups.io/mcp_`\n");
+    const typoFail = validatePlugin(dir, { websiteSkillPath: websiteSkill });
+    assert.equal(typoFail.ok, false);
+    assert.ok(typoFail.errors.some((e) => e.includes("/mcp_")));
+
+    writeFileSync(
+      websiteSkill,
+      "Guide: https://docs.anthropic.com/en/docs/claude-code/mcp\nURL: **https://api.dataforstartups.io/mcp**\n",
+    );
     const boldPass = validatePlugin(dir, { websiteSkillPath: websiteSkill });
     assert.equal(boldPass.ok, true);
 
