@@ -88,6 +88,23 @@ test("rejects non-HTTPS remote MCP URL", () => {
   }
 });
 
+test("accepts folded YAML multiline description in SKILL.md frontmatter", () => {
+  const dir = makeFixture();
+  try {
+    const skillPath = path.join(dir, "skills", "dataforstartups", "SKILL.md");
+    const content = readFileSync(skillPath, "utf8").replace(
+      /^description: .*$/m,
+      "description: >\n  Discover verified startup, MCP server, Mac app, and design directories\n  through DataForStartups over MCP.",
+    );
+    writeFileSync(skillPath, content);
+
+    const result = validatePlugin(dir);
+    assert.equal(result.ok, true, `Expected pass, got errors: ${result.errors.join("; ")}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("rejects skill frontmatter name mismatching directory name", () => {
   const dir = makeFixture();
   try {

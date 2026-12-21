@@ -63,8 +63,52 @@ function parseFrontmatter(content) {
   const body = normalized.slice(eofEndIdx + 5).trim();
   const fields = {};
   let currentMapKey = null;
+  let currentBlock = null;
+
+  const flushBlock = () => {
+    if (!currentBlock) return;
+    const { key, style, lines } = currentBlock;
+    const trimmed = [...lines];
+    while (trimmed.length > 0 && trimmed[trimmed.length - 1] === "") {
+      trimmed.pop();
+    }
+    if (style === "|") {
+      fields[key] = trimmed.join("\n");
+    } else {
+      // Folded block scalar (>): join consecutive non-empty lines with spaces
+      const paragraphs = [];
+      let current = [];
+      for (const line of trimmed) {
+        if (line === "") {
+          if (current.length > 0) {
+            paragraphs.push(current.join(" "));
+            current = [];
+          }
+        } else {
+          current.push(line);
+        }
+      }
+      if (current.length > 0) {
+        paragraphs.push(current.join(" "));
+      }
+      fields[key] = paragraphs.join("\n");
+    }
+    currentBlock = null;
+  };
 
   for (const rawLine of yamlBlock.split("\n")) {
+    if (currentBlock) {
+      if (rawLine.trim() === "") {
+        currentBlock.lines.push("");
+        continue;
+      }
+      if (/^\s+/.test(rawLine)) {
+        currentBlock.lines.push(rawLine.trim());
+        continue;
+      }
+      flushBlock();
+    }
+
     if (!rawLine.trim() || rawLine.trim().startsWith("#")) continue;
 
     if (/^\s+/.test(rawLine) && currentMapKey) {
@@ -80,14 +124,20 @@ function parseFrontmatter(content) {
       return { error: `unrecognized frontmatter line: ${rawLine}` };
     }
     const [, key, rawVal] = match;
-    if (rawVal === "") {
+    const val = rawVal.trim();
+    if (val === "") {
       fields[key] = {};
       currentMapKey = key;
+    } else if (/^[>|][+-]?$/.test(val)) {
+      currentBlock = { key, style: val[0], lines: [] };
+      currentMapKey = null;
     } else {
-      fields[key] = stripQuotes(rawVal.trim());
+      fields[key] = stripQuotes(val);
       currentMapKey = null;
     }
   }
+
+  flushBlock();
 
   return { fields, body };
 }
