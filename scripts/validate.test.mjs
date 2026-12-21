@@ -24,6 +24,25 @@ test("repository plugin package passes all validation checks", () => {
   assert.equal(result.primaryMcpUrl, "https://api.dataforstartups.io/mcp");
 });
 
+test("rejects JSON null in plugin.json or mcp.json", () => {
+  const dir1 = makeFixture();
+  const dir2 = makeFixture();
+  try {
+    writeFileSync(path.join(dir1, "plugin.json"), "null\n");
+    const res1 = validatePlugin(dir1);
+    assert.equal(res1.ok, false);
+    assert.ok(res1.errors.some((e) => e.includes("plugin.json")));
+
+    writeFileSync(path.join(dir2, "mcp.json"), "null\n");
+    const res2 = validatePlugin(dir2);
+    assert.equal(res2.ok, false);
+    assert.ok(res2.errors.some((e) => e.includes("mcp.json")));
+  } finally {
+    rmSync(dir1, { recursive: true, force: true });
+    rmSync(dir2, { recursive: true, force: true });
+  }
+});
+
 test("rejects unknown top-level field in plugin.json", () => {
   const dir = makeFixture();
   try {

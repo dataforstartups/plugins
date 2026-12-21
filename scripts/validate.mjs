@@ -19,13 +19,13 @@ function loadJson(filePath, label, errors) {
     raw = readFileSync(filePath, "utf8");
   } catch (err) {
     errors.push(`${label}: unable to read file (${err.message})`);
-    return null;
+    return { ok: false, value: undefined };
   }
   try {
-    return JSON.parse(raw);
+    return { ok: true, value: JSON.parse(raw) };
   } catch (err) {
     errors.push(`${label}: invalid JSON (${err.message})`);
-    return null;
+    return { ok: false, value: undefined };
   }
 }
 
@@ -130,8 +130,9 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
   if (!isContained(realRoot, pluginJsonPath)) {
     errors.push("plugin.json: resolves outside plugin root");
   }
-  const pluginManifest = loadJson(pluginJsonPath, "plugin.json", errors);
-  if (pluginManifest && !validatePluginSchema(pluginManifest)) {
+  const pluginLoaded = loadJson(pluginJsonPath, "plugin.json", errors);
+  const pluginManifest = pluginLoaded.ok ? pluginLoaded.value : undefined;
+  if (pluginLoaded.ok && !validatePluginSchema(pluginManifest)) {
     errors.push(...formatAjvErrors("plugin.json", validatePluginSchema.errors));
   }
 
@@ -144,65 +145,68 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
     if (!isContained(realRoot, mcpJsonPath)) {
       errors.push("mcp.json: resolves outside plugin root");
     }
-    const mcpConfig = loadJson(mcpJsonPath, "mcp.json", errors);
-    if (mcpConfig) {
+    const mcpLoaded = loadJson(mcpJsonPath, "mcp.json", errors);
+    if (mcpLoaded.ok) {
+      const mcpConfig = mcpLoaded.value;
       if (!validateMcpSchema(mcpConfig)) {
         errors.push(...formatAjvErrors("mcp.json", validateMcpSchema.errors));
       }
 
-      const pluginVer = extractSchemaVersion(pluginManifest?.$schema);
-      const mcpVer = extractSchemaVersion(mcpConfig.$schema);
-      if (pluginVer && mcpVer && pluginVer !== mcpVer) {
-        errors.push(
-          `mcp.json: $schema version (${mcpVer}) does not match plugin.json (${pluginVer})`,
-        );
-      }
+      if (mcpConfig && typeof mcpConfig === "object" && !Array.isArray(mcpConfig)) {
+        const pluginVer = extractSchemaVersion(pluginManifest?.$schema);
+        const mcpVer = extractSchemaVersion(mcpConfig.$schema);
+        if (pluginVer && mcpVer && pluginVer !== mcpVer) {
+          errors.push(
+            `mcp.json: $schema version (${mcpVer}) does not match plugin.json (${pluginVer})`,
+          );
+        }
 
-      const servers = mcpConfig.mcpServers ?? {};
-      if (Object.keys(servers).length === 0) {
-        errors.push("mcp.json: mcpServers must declare at least one server");
-      }
+        const servers = mcpConfig.mcpServers ?? {};
+        if (Object.keys(servers).length === 0) {
+          errors.push("mcp.json: mcpServers must declare at least one server");
+        }
 
-      for (const [serverName, server] of Object.entries(servers)) {
-        if (server?.type === "streamable-http" || server?.type === "sse") {
-          try {
-            const parsed = new URL(server.url);
-            const isLoopback =
-              parsed.hostname === "localhost" ||
-              parsed.hostname === "127.0.0.1" ||
-              parsed.hostname === "[::1]";
-            if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLoopback)) {
-              errors.push(
-                `mcp.json: server "${serverName}" non-loopback url must use https (${server.url})`,
-              );
-            }
-            if (parsed.username || parsed.password) {
-              errors.push(`mcp.json: server "${serverName}" url must not contain userinfo`);
-            }
-            if (parsed.hash) {
-              errors.push(`mcp.json: server "${serverName}" url must not contain a fragment`);
-            }
-            if (serverName === "dataforstartups" || !primaryMcpUrl) {
-              primaryMcpUrl = server.url;
-            }
-          } catch {
-            errors.push(`mcp.json: server "${serverName}" url is not a valid absolute URL`);
-          }
-
-          if (server.headers && typeof server.headers === "object") {
-            const seenNames = new Set();
-            for (const [headerName, headerVal] of Object.entries(server.headers)) {
-              const lower = headerName.toLowerCase();
-              if (seenNames.has(lower)) {
+        for (const [serverName, server] of Object.entries(servers)) {
+          if (server?.type === "streamable-http" || server?.type === "sse") {
+            try {
+              const parsed = new URL(server.url);
+              const isLoopback =
+                parsed.hostname === "localhost" ||
+                parsed.hostname === "127.0.0.1" ||
+                parsed.hostname === "[::1]";
+              if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLoopback)) {
                 errors.push(
-                  `mcp.json: server "${serverName}" has duplicate header "${headerName}"`,
+                  `mcp.json: server "${serverName}" non-loopback url must use https (${server.url})`,
                 );
               }
-              seenNames.add(lower);
-              if (SENSITIVE_HEADER_RE.test(headerName) || SENSITIVE_VALUE_RE.test(String(headerVal))) {
-                errors.push(
-                  `mcp.json: server "${serverName}" must not distribute tokens or secrets in header "${headerName}"`,
-                );
+              if (parsed.username || parsed.password) {
+                errors.push(`mcp.json: server "${serverName}" url must not contain userinfo`);
+              }
+              if (parsed.hash) {
+                errors.push(`mcp.json: server "${serverName}" url must not contain a fragment`);
+              }
+              if (serverName === "dataforstartups" || !primaryMcpUrl) {
+                primaryMcpUrl = server.url;
+              }
+            } catch {
+              errors.push(`mcp.json: server "${serverName}" url is not a valid absolute URL`);
+            }
+
+            if (server.headers && typeof server.headers === "object") {
+              const seenNames = new Set();
+              for (const [headerName, headerVal] of Object.entries(server.headers)) {
+                const lower = headerName.toLowerCase();
+                if (seenNames.has(lower)) {
+                  errors.push(
+                    `mcp.json: server "${serverName}" has duplicate header "${headerName}"`,
+                  );
+                }
+                seenNames.add(lower);
+                if (SENSITIVE_HEADER_RE.test(headerName) || SENSITIVE_VALUE_RE.test(String(headerVal))) {
+                  errors.push(
+                    `mcp.json: server "${serverName}" must not distribute tokens or secrets in header "${headerName}"`,
+                  );
+                }
               }
             }
           }
