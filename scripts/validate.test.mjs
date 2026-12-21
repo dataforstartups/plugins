@@ -105,6 +105,39 @@ test("accepts folded YAML multiline description in SKILL.md frontmatter", () => 
   }
 });
 
+test("rejects malformed YAML indentation and oversized folded descriptions", () => {
+  const dir1 = makeFixture();
+  const dir2 = makeFixture();
+  try {
+    const skill1 = path.join(dir1, "skills", "dataforstartups", "SKILL.md");
+    writeFileSync(
+      skill1,
+      readFileSync(skill1, "utf8").replace(
+        /^description: .*$/m,
+        "description: >\n    first line\n  dedented bad line",
+      ),
+    );
+    const res1 = validatePlugin(dir1);
+    assert.equal(res1.ok, false);
+    assert.ok(res1.errors.some((e) => e.includes("invalid YAML frontmatter")));
+
+    const skill2 = path.join(dir2, "skills", "dataforstartups", "SKILL.md");
+    writeFileSync(
+      skill2,
+      readFileSync(skill2, "utf8").replace(
+        /^description: .*$/m,
+        `description: >\n  ${"a".repeat(1024)}`,
+      ),
+    );
+    const res2 = validatePlugin(dir2);
+    assert.equal(res2.ok, false);
+    assert.ok(res2.errors.some((e) => e.includes("1-1024")));
+  } finally {
+    rmSync(dir1, { recursive: true, force: true });
+    rmSync(dir2, { recursive: true, force: true });
+  }
+});
+
 test("rejects skill frontmatter name mismatching directory name", () => {
   const dir = makeFixture();
   try {

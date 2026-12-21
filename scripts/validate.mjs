@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, lstatSync, realpathSync, existsSync } from "
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
+import { parse as parseYaml } from "yaml";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
@@ -61,95 +62,17 @@ function parseFrontmatter(content) {
 
   const yamlBlock = normalized.slice(4, eofEndIdx);
   const body = normalized.slice(eofEndIdx + 5).trim();
-  const fields = {};
-  let currentMapKey = null;
-  let currentBlock = null;
-
-  const flushBlock = () => {
-    if (!currentBlock) return;
-    const { key, style, lines } = currentBlock;
-    const trimmed = [...lines];
-    while (trimmed.length > 0 && trimmed[trimmed.length - 1] === "") {
-      trimmed.pop();
-    }
-    if (style === "|") {
-      fields[key] = trimmed.join("\n");
-    } else {
-      // Folded block scalar (>): join consecutive non-empty lines with spaces
-      const paragraphs = [];
-      let current = [];
-      for (const line of trimmed) {
-        if (line === "") {
-          if (current.length > 0) {
-            paragraphs.push(current.join(" "));
-            current = [];
-          }
-        } else {
-          current.push(line);
-        }
-      }
-      if (current.length > 0) {
-        paragraphs.push(current.join(" "));
-      }
-      fields[key] = paragraphs.join("\n");
-    }
-    currentBlock = null;
-  };
-
-  for (const rawLine of yamlBlock.split("\n")) {
-    if (currentBlock) {
-      if (rawLine.trim() === "") {
-        currentBlock.lines.push("");
-        continue;
-      }
-      if (/^\s+/.test(rawLine)) {
-        currentBlock.lines.push(rawLine.trim());
-        continue;
-      }
-      flushBlock();
-    }
-
-    if (!rawLine.trim() || rawLine.trim().startsWith("#")) continue;
-
-    if (/^\s+/.test(rawLine) && currentMapKey) {
-      const subMatch = rawLine.match(/^\s+([A-Za-z0-9_-]+):\s*(.*)$/);
-      if (subMatch) {
-        fields[currentMapKey][subMatch[1]] = stripQuotes(subMatch[2].trim());
-      }
-      continue;
-    }
-
-    const match = rawLine.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (!match) {
-      return { error: `unrecognized frontmatter line: ${rawLine}` };
-    }
-    const [, key, rawVal] = match;
-    const val = rawVal.trim();
-    if (val === "") {
-      fields[key] = {};
-      currentMapKey = key;
-    } else if (/^[>|][+-]?$/.test(val)) {
-      currentBlock = { key, style: val[0], lines: [] };
-      currentMapKey = null;
-    } else {
-      fields[key] = stripQuotes(val);
-      currentMapKey = null;
-    }
+  let fields;
+  try {
+    fields = parseYaml(yamlBlock);
+  } catch (err) {
+    return { error: `invalid YAML frontmatter (${err.message})` };
   }
-
-  flushBlock();
+  if (!fields || typeof fields !== "object" || Array.isArray(fields)) {
+    return { error: "YAML frontmatter must be a mapping" };
+  }
 
   return { fields, body };
-}
-
-function stripQuotes(value) {
-  if (
-    (value.startsWith('"') && value.endsWith('"')) ||
-    (value.startsWith("'") && value.endsWith("'"))
-  ) {
-    return value.slice(1, -1);
-  }
-  return value;
 }
 
 function extractMcpUrls(markdown) {
