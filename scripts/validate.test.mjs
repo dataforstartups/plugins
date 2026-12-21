@@ -218,6 +218,15 @@ test("checks website skill endpoint parity when websiteSkillPath is provided", (
     assert.equal(failResult.ok, false);
     assert.ok(failResult.errors.some((e) => e.includes("website skill endpoint mismatch")));
 
+    writeFileSync(websiteSkill, "URL: https://api.dataforstartups.io/api/v1/mcp\n");
+    const prefixFail = validatePlugin(dir, { websiteSkillPath: websiteSkill });
+    assert.equal(prefixFail.ok, false);
+    assert.ok(prefixFail.errors.some((e) => e.includes("/api/v1/mcp")));
+
+    writeFileSync(websiteSkill, "URL: **https://api.dataforstartups.io/mcp**\n");
+    const boldPass = validatePlugin(dir, { websiteSkillPath: websiteSkill });
+    assert.equal(boldPass.ok, true);
+
     writeFileSync(websiteSkill, "URL: https://api.dataforstartups.io/mcp\n");
     const passResult = validatePlugin(dir, { websiteSkillPath: websiteSkill });
     assert.equal(passResult.ok, true);

@@ -79,10 +79,10 @@ function extractMcpUrls(markdown) {
   const candidates = markdown.match(/https?:\/\/[^\s`"'<>)\]]+/g) ?? [];
   const results = [];
   for (const raw of candidates) {
-    const cleaned = raw.replace(/[.,;:]+$/, "");
+    const cleaned = raw.replace(/[.,;:*_~]+$/, "");
     try {
       const parsed = new URL(cleaned);
-      if (parsed.pathname === "/mcp" || parsed.pathname.startsWith("/mcp/")) {
+      if (/(^|\/)mcp(\/|$)/.test(parsed.pathname)) {
         results.push(cleaned);
       }
     } catch {
