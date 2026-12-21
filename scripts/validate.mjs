@@ -103,8 +103,20 @@ function stripQuotes(value) {
 }
 
 function extractMcpUrls(markdown) {
-  const matches = markdown.match(/https?:\/\/[^\s`"'<>)\]]+\/mcp\b/g) ?? [];
-  return [...new Set(matches)];
+  const candidates = markdown.match(/https?:\/\/[^\s`"'<>)\]]+/g) ?? [];
+  const results = [];
+  for (const raw of candidates) {
+    const cleaned = raw.replace(/[.,;:]+$/, "");
+    try {
+      const parsed = new URL(cleaned);
+      if (parsed.pathname === "/mcp" || parsed.pathname.startsWith("/mcp/")) {
+        results.push(cleaned);
+      }
+    } catch {
+      // ignore non-URL tokens
+    }
+  }
+  return [...new Set(results)];
 }
 
 export function validatePlugin(rootDir = REPO_ROOT, options = {}) {

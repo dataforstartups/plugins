@@ -124,6 +124,24 @@ test("rejects MCP endpoint mismatch between mcp.json and SKILL.md", () => {
   }
 });
 
+test("rejects MCP endpoint path mismatch such as /mcp/v2 in SKILL.md", () => {
+  const dir = makeFixture();
+  try {
+    const skillPath = path.join(dir, "skills", "dataforstartups", "SKILL.md");
+    const content = readFileSync(skillPath, "utf8").replace(
+      "https://api.dataforstartups.io/mcp",
+      "https://api.dataforstartups.io/mcp/v2",
+    );
+    writeFileSync(skillPath, content);
+
+    const result = validatePlugin(dir);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some((e) => e.includes("/mcp/v2")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("rejects symlink escaping plugin root", () => {
   const dir = makeFixture();
   try {
