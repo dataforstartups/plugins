@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync, writeFileSync, readFileSync, symlinkSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,12 +9,22 @@ import { validatePlugin } from "./validate.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
+const TEMPLATE_PLUGIN = readFileSync(path.join(REPO_ROOT, "plugin.json"), "utf8");
+const TEMPLATE_MCP = readFileSync(path.join(REPO_ROOT, "mcp.json"), "utf8");
+const TEMPLATE_SKILL = readFileSync(
+  path.join(REPO_ROOT, "skills", "dataforstartups", "SKILL.md"),
+  "utf8",
+);
+const MINIMAL_PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
 function makeFixture() {
   const dir = mkdtempSync(path.join(os.tmpdir(), "dfs-plugin-test-"));
-  cpSync(path.join(REPO_ROOT, "plugin.json"), path.join(dir, "plugin.json"));
-  cpSync(path.join(REPO_ROOT, "mcp.json"), path.join(dir, "mcp.json"));
-  cpSync(path.join(REPO_ROOT, "assets"), path.join(dir, "assets"), { recursive: true });
-  cpSync(path.join(REPO_ROOT, "skills"), path.join(dir, "skills"), { recursive: true });
+  mkdirSync(path.join(dir, "assets"));
+  mkdirSync(path.join(dir, "skills", "dataforstartups"), { recursive: true });
+  writeFileSync(path.join(dir, "plugin.json"), TEMPLATE_PLUGIN);
+  writeFileSync(path.join(dir, "mcp.json"), TEMPLATE_MCP);
+  writeFileSync(path.join(dir, "assets", "icon.png"), MINIMAL_PNG);
+  writeFileSync(path.join(dir, "skills", "dataforstartups", "SKILL.md"), TEMPLATE_SKILL);
   return dir;
 }
 

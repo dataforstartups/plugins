@@ -21,8 +21,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm validate
-      - run: pnpm test
+      - run: node scripts/validate.mjs && node --test scripts/validate.test.mjs
 
       - name: Verify tag matches plugin.json version
         run: |

@@ -1,4 +1,12 @@
-import { readFileSync, readdirSync, lstatSync, realpathSync, existsSync } from "node:fs";
+import {
+  closeSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  readSync,
+  realpathSync,
+  statSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -11,8 +19,33 @@ const SCHEMA_DIR = path.join(REPO_ROOT, "schemas", "1.1.0");
 const SKILL_NAME_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 const ICON_FILENAME_RE = /^icon\.(png|svg|webp)$/;
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-const SENSITIVE_HEADER_RE = /^(authorization|proxy-authorization|cookie|x-api-key|api-key|x-auth-token|x-access-token)$/i;
-const SENSITIVE_VALUE_RE = /\b(bearer\s+\S+|sk_[a-z0-9_-]{8,}|ghp_[a-z0-9]{10,}|secret[_-]?key)\b/i;
+const SENSITIVE_HEADER_RE =
+  /^(authorization|proxy-authorization|cookie|x-api-key|api-key|x-auth-token|x-access-token)$/i;
+const SENSITIVE_VALUE_RE =
+  /\b(bearer\s+\S+|sk_[a-z0-9_-]{8,}|ghp_[a-z0-9]{10,}|secret[_-]?key)\b/i;
+const SCHEMA_VERSION_RE = /^https:\/\/agent-plugins\.org\/schemas\/([^/]+)\//;
+const MCP_URL_RE = /(\*\*|__|~~|\*|_|~)?(https?:\/\/[^\s`"'<>)\]]+)/g;
+const MCP_PATH_RE = /(^|\/)mcp($|[/_])/;
+const TRAILING_PUNCT_RE = /[.,;:]+$/;
+
+let cachedValidators = null;
+
+function getSchemaValidators() {
+  if (!cachedValidators) {
+    const ajv = new Ajv2020({ allErrors: true, strict: false });
+    const pluginSchema = JSON.parse(
+      readFileSync(path.join(SCHEMA_DIR, "plugin.schema.json"), "utf8"),
+    );
+    const mcpSchema = JSON.parse(
+      readFileSync(path.join(SCHEMA_DIR, "mcp.schema.json"), "utf8"),
+    );
+    cachedValidators = {
+      validatePluginSchema: ajv.compile(pluginSchema),
+      validateMcpSchema: ajv.compile(mcpSchema),
+    };
+  }
+  return cachedValidators;
+}
 
 function loadJson(filePath, label, errors) {
   let raw;
@@ -30,15 +63,37 @@ function loadJson(filePath, label, errors) {
   }
 }
 
-function isContained(realRoot, targetPath) {
-  const realTarget = realpathSync(targetPath);
+function checkContained(realRoot, targetPath) {
+  let realTarget;
+  try {
+    realTarget = realpathSync(targetPath);
+  } catch (err) {
+    if (err.code === "ENOENT") {
+      return { exists: false, contained: false };
+    }
+    throw err;
+  }
   const rel = path.relative(realRoot, realTarget);
-  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+  return {
+    exists: true,
+    contained: rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel),
+  };
+}
+
+function hasPngMagic(filePath) {
+  const buf = Buffer.allocUnsafe(8);
+  const fd = openSync(filePath, "r");
+  try {
+    const bytesRead = readSync(fd, buf, 0, 8, 0);
+    return bytesRead === 8 && buf.equals(PNG_MAGIC);
+  } finally {
+    closeSync(fd);
+  }
 }
 
 function extractSchemaVersion(schemaUrl) {
   if (typeof schemaUrl !== "string") return null;
-  const match = schemaUrl.match(/^https:\/\/agent-plugins\.org\/schemas\/([^/]+)\//);
+  const match = schemaUrl.match(SCHEMA_VERSION_RE);
   return match ? match[1] : null;
 }
 
@@ -50,12 +105,13 @@ function formatAjvErrors(label, ajvErrors) {
 }
 
 function parseFrontmatter(content) {
-  const normalized = content.replace(/\r\n/g, "\n");
+  const normalized = content.includes("\r") ? content.replace(/\r\n/g, "\n") : content;
   if (!normalized.startsWith("---\n")) {
     return { error: "missing YAML frontmatter opening delimiter (---)" };
   }
   const endIdx = normalized.indexOf("\n---\n", 4);
-  const eofEndIdx = endIdx === -1 && normalized.endsWith("\n---") ? normalized.length - 4 : endIdx;
+  const eofEndIdx =
+    endIdx === -1 && normalized.endsWith("\n---") ? normalized.length - 4 : endIdx;
   if (eofEndIdx === -1) {
     return { error: "missing YAML frontmatter closing delimiter (---)" };
   }
@@ -80,17 +136,15 @@ function getBaseDomain(hostname) {
   return parts.length >= 2 ? parts.slice(-2).join(".") : hostname.toLowerCase();
 }
 
-function extractMcpUrls(markdown, primaryMcpUrl) {
-  const baseDomain = primaryMcpUrl ? getBaseDomain(new URL(primaryMcpUrl).hostname) : null;
-  const regex = /(\*\*|__|~~|\*|_|~)?(https?:\/\/[^\s`"'<>)\]]+)/g;
-  const results = [];
-  for (const match of markdown.matchAll(regex)) {
+function extractMcpUrls(markdown, baseDomain) {
+  const results = new Set();
+  for (const match of markdown.matchAll(MCP_URL_RE)) {
     const prefix = match[1] ?? "";
     let cleaned = match[2];
     if (prefix && cleaned.endsWith(prefix)) {
       cleaned = cleaned.slice(0, -prefix.length);
     }
-    cleaned = cleaned.replace(/[.,;:]+$/, "");
+    cleaned = cleaned.replace(TRAILING_PUNCT_RE, "");
     try {
       const parsed = new URL(cleaned);
       if (baseDomain) {
@@ -99,37 +153,29 @@ function extractMcpUrls(markdown, primaryMcpUrl) {
           continue;
         }
       }
-      if (/(^|\/)mcp($|[/_])/.test(parsed.pathname)) {
-        results.push(cleaned);
+      if (MCP_PATH_RE.test(parsed.pathname)) {
+        results.add(cleaned);
       }
     } catch {
       // ignore non-URL tokens
     }
   }
-  return [...new Set(results)];
+  return [...results];
 }
 
 export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
   const errors = [];
   const realRoot = realpathSync(rootDir);
-
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
-  const pluginSchema = JSON.parse(
-    readFileSync(path.join(SCHEMA_DIR, "plugin.schema.json"), "utf8"),
-  );
-  const mcpSchema = JSON.parse(
-    readFileSync(path.join(SCHEMA_DIR, "mcp.schema.json"), "utf8"),
-  );
-  const validatePluginSchema = ajv.compile(pluginSchema);
-  const validateMcpSchema = ajv.compile(mcpSchema);
+  const { validatePluginSchema, validateMcpSchema } = getSchemaValidators();
 
   // 1. Validate plugin.json
   const pluginJsonPath = path.join(rootDir, "plugin.json");
-  if (!existsSync(pluginJsonPath)) {
+  const pluginCheck = checkContained(realRoot, pluginJsonPath);
+  if (!pluginCheck.exists) {
     errors.push("plugin.json: required manifest file is missing");
     return { ok: false, errors };
   }
-  if (!isContained(realRoot, pluginJsonPath)) {
+  if (!pluginCheck.contained) {
     errors.push("plugin.json: resolves outside plugin root");
   }
   const pluginLoaded = loadJson(pluginJsonPath, "plugin.json", errors);
@@ -141,10 +187,12 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
   // 2. Validate mcp.json
   const mcpJsonPath = path.join(rootDir, "mcp.json");
   let primaryMcpUrl = null;
-  if (!existsSync(mcpJsonPath)) {
+  let primaryBaseDomain = null;
+  const mcpCheck = checkContained(realRoot, mcpJsonPath);
+  if (!mcpCheck.exists) {
     errors.push("mcp.json: expected remote MCP configuration file is missing");
   } else {
-    if (!isContained(realRoot, mcpJsonPath)) {
+    if (!mcpCheck.contained) {
       errors.push("mcp.json: resolves outside plugin root");
     }
     const mcpLoaded = loadJson(mcpJsonPath, "mcp.json", errors);
@@ -176,22 +224,32 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
                 parsed.hostname === "localhost" ||
                 parsed.hostname === "127.0.0.1" ||
                 parsed.hostname === "[::1]";
-              if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLoopback)) {
+              if (
+                parsed.protocol !== "https:" &&
+                !(parsed.protocol === "http:" && isLoopback)
+              ) {
                 errors.push(
                   `mcp.json: server "${serverName}" non-loopback url must use https (${server.url})`,
                 );
               }
               if (parsed.username || parsed.password) {
-                errors.push(`mcp.json: server "${serverName}" url must not contain userinfo`);
+                errors.push(
+                  `mcp.json: server "${serverName}" url must not contain userinfo`,
+                );
               }
               if (parsed.hash) {
-                errors.push(`mcp.json: server "${serverName}" url must not contain a fragment`);
+                errors.push(
+                  `mcp.json: server "${serverName}" url must not contain a fragment`,
+                );
               }
               if (serverName === "dataforstartups" || !primaryMcpUrl) {
                 primaryMcpUrl = server.url;
+                primaryBaseDomain = getBaseDomain(parsed.hostname);
               }
             } catch {
-              errors.push(`mcp.json: server "${serverName}" url is not a valid absolute URL`);
+              errors.push(
+                `mcp.json: server "${serverName}" url is not a valid absolute URL`,
+              );
             }
 
             if (server.headers && typeof server.headers === "object") {
@@ -204,7 +262,10 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
                   );
                 }
                 seenNames.add(lower);
-                if (SENSITIVE_HEADER_RE.test(headerName) || SENSITIVE_VALUE_RE.test(String(headerVal))) {
+                if (
+                  SENSITIVE_HEADER_RE.test(headerName) ||
+                  SENSITIVE_VALUE_RE.test(String(headerVal))
+                ) {
                   errors.push(
                     `mcp.json: server "${serverName}" must not distribute tokens or secrets in header "${headerName}"`,
                   );
@@ -219,20 +280,25 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
 
   // 3. Validate portable assets/
   const assetsDir = path.join(rootDir, "assets");
-  if (existsSync(assetsDir)) {
-    if (!isContained(realRoot, assetsDir)) {
+  const assetsCheck = checkContained(realRoot, assetsDir);
+  if (assetsCheck.exists) {
+    if (!assetsCheck.contained) {
       errors.push("assets: resolves outside plugin root");
     } else {
       const entries = readdirSync(assetsDir, { withFileTypes: true });
       let hasPng = false;
       for (const entry of entries) {
         const entryPath = path.join(assetsDir, entry.name);
-        if (!isContained(realRoot, entryPath)) {
-          errors.push(`assets/${entry.name}: resolves outside plugin root`);
-          continue;
-        }
-        const stat = lstatSync(entryPath);
-        if (stat.isDirectory()) {
+        if (entry.isSymbolicLink()) {
+          if (!checkContained(realRoot, entryPath).contained) {
+            errors.push(`assets/${entry.name}: resolves outside plugin root`);
+            continue;
+          }
+          if (statSync(entryPath).isDirectory()) {
+            errors.push(`assets/${entry.name}: subdirectories are not permitted in assets/`);
+            continue;
+          }
+        } else if (entry.isDirectory()) {
           errors.push(`assets/${entry.name}: subdirectories are not permitted in assets/`);
           continue;
         }
@@ -244,8 +310,7 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
         }
         if (entry.name === "icon.png") {
           hasPng = true;
-          const header = readFileSync(entryPath).subarray(0, 8);
-          if (!header.equals(PNG_MAGIC)) {
+          if (!hasPngMagic(entryPath)) {
             errors.push("assets/icon.png: file is not a valid PNG image");
           }
         }
@@ -258,9 +323,10 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
 
   // 4. Validate skills/
   const skillsDir = path.join(rootDir, "skills");
-  if (!existsSync(skillsDir)) {
+  const skillsCheck = checkContained(realRoot, skillsDir);
+  if (!skillsCheck.exists) {
     errors.push("skills: skills/ directory is missing");
-  } else if (!isContained(realRoot, skillsDir)) {
+  } else if (!skillsCheck.contained) {
     errors.push("skills: resolves outside plugin root");
   } else {
     const children = readdirSync(skillsDir, { withFileTypes: true }).filter((d) =>
@@ -272,11 +338,12 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
 
     for (const child of children) {
       const skillFile = path.join(skillsDir, child.name, "SKILL.md");
-      if (!existsSync(skillFile)) {
+      const skillCheck = checkContained(realRoot, skillFile);
+      if (!skillCheck.exists) {
         errors.push(`skills/${child.name}: missing SKILL.md`);
         continue;
       }
-      if (!isContained(realRoot, skillFile)) {
+      if (!skillCheck.contained) {
         errors.push(`skills/${child.name}/SKILL.md: resolves outside plugin root`);
         continue;
       }
@@ -291,7 +358,9 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
       const { fields, body } = parsed;
       const skillName = fields.name;
       if (typeof skillName !== "string" || skillName.length < 1 || skillName.length > 64) {
-        errors.push(`skills/${child.name}/SKILL.md: frontmatter "name" must be 1-64 characters`);
+        errors.push(
+          `skills/${child.name}/SKILL.md: frontmatter "name" must be 1-64 characters`,
+        );
       } else {
         if (!SKILL_NAME_RE.test(skillName) || skillName.includes("--")) {
           errors.push(
@@ -313,7 +382,10 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
       }
 
       if (fields.compatibility !== undefined) {
-        if (typeof fields.compatibility !== "string" || fields.compatibility.length > 500) {
+        if (
+          typeof fields.compatibility !== "string" ||
+          fields.compatibility.length > 500
+        ) {
           errors.push(
             `skills/${child.name}/SKILL.md: frontmatter "compatibility" must be at most 500 characters`,
           );
@@ -325,7 +397,7 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
       }
 
       if (primaryMcpUrl) {
-        const urls = extractMcpUrls(content, primaryMcpUrl);
+        const urls = extractMcpUrls(content, primaryBaseDomain);
         if (urls.length === 0) {
           errors.push(
             `skills/${child.name}/SKILL.md: must reference the remote MCP endpoint (${primaryMcpUrl})`,
@@ -344,32 +416,43 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
   }
 
   // 5. Check docs/INSTALLATION.md endpoint parity if present
-  const installDocPath = path.join(rootDir, "docs", "INSTALLATION.md");
-  if (primaryMcpUrl && existsSync(installDocPath)) {
-    const installContent = readFileSync(installDocPath, "utf8");
-    const docUrls = extractMcpUrls(installContent, primaryMcpUrl);
-    for (const url of docUrls) {
-      if (url !== primaryMcpUrl) {
-        errors.push(`docs/INSTALLATION.md: MCP endpoint mismatch (${url} !== ${primaryMcpUrl})`);
+  if (primaryMcpUrl) {
+    const installDocPath = path.join(rootDir, "docs", "INSTALLATION.md");
+    try {
+      const installContent = readFileSync(installDocPath, "utf8");
+      const docUrls = extractMcpUrls(installContent, primaryBaseDomain);
+      for (const url of docUrls) {
+        if (url !== primaryMcpUrl) {
+          errors.push(
+            `docs/INSTALLATION.md: MCP endpoint mismatch (${url} !== ${primaryMcpUrl})`,
+          );
+        }
       }
+    } catch (err) {
+      if (err.code !== "ENOENT") throw err;
     }
   }
 
   // 6. Optional website skill endpoint parity check
   if (options.websiteSkillPath && primaryMcpUrl) {
-    if (!existsSync(options.websiteSkillPath)) {
-      errors.push(`website skill not found at ${options.websiteSkillPath}`);
-    } else {
-      const websiteContent = readFileSync(options.websiteSkillPath, "utf8");
-      const websiteUrls = extractMcpUrls(websiteContent, primaryMcpUrl);
+    let websiteContent;
+    try {
+      websiteContent = readFileSync(options.websiteSkillPath, "utf8");
+    } catch (err) {
+      if (err.code === "ENOENT") {
+        errors.push(`website skill not found at ${options.websiteSkillPath}`);
+      } else {
+        throw err;
+      }
+    }
+    if (websiteContent !== undefined) {
+      const websiteUrls = extractMcpUrls(websiteContent, primaryBaseDomain);
       if (websiteUrls.length === 0) {
         errors.push(`${options.websiteSkillPath}: no MCP endpoint URL found`);
       } else {
         for (const url of websiteUrls) {
           if (url !== primaryMcpUrl) {
-            errors.push(
-              `website skill endpoint mismatch (${url} !== ${primaryMcpUrl})`,
-            );
+            errors.push(`website skill endpoint mismatch (${url} !== ${primaryMcpUrl})`);
           }
         }
       }
