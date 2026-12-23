@@ -39,9 +39,13 @@ function getSchemaValidators() {
     const mcpSchema = JSON.parse(
       readFileSync(path.join(SCHEMA_DIR, "mcp.schema.json"), "utf8"),
     );
+    const hooksSchema = JSON.parse(
+      readFileSync(path.join(SCHEMA_DIR, "hooks.schema.json"), "utf8"),
+    );
     cachedValidators = {
       validatePluginSchema: ajv.compile(pluginSchema),
       validateMcpSchema: ajv.compile(mcpSchema),
+      validateHooksSchema: ajv.compile(hooksSchema),
     };
   }
   return cachedValidators;
@@ -163,10 +167,27 @@ function extractMcpUrls(markdown, baseDomain) {
   return [...results];
 }
 
+function checkTreeContained(realRoot, dirPath, labelPrefix, errors) {
+  const entries = readdirSync(dirPath, { withFileTypes: true });
+  for (const entry of entries) {
+    const entryPath = path.join(dirPath, entry.name);
+    const entryLabel = `${labelPrefix}/${entry.name}`;
+    const check = checkContained(realRoot, entryPath);
+    if (!check.exists || !check.contained) {
+      errors.push(`${entryLabel}: resolves outside plugin root`);
+      continue;
+    }
+    if (entry.isDirectory() || (entry.isSymbolicLink() && statSync(entryPath).isDirectory())) {
+      checkTreeContained(realRoot, entryPath, entryLabel, errors);
+    }
+  }
+}
+
 export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
   const errors = [];
   const realRoot = realpathSync(rootDir);
-  const { validatePluginSchema, validateMcpSchema } = getSchemaValidators();
+  const { validatePluginSchema, validateMcpSchema, validateHooksSchema } =
+    getSchemaValidators();
 
   // 1. Validate plugin.json
   const pluginJsonPath = path.join(rootDir, "plugin.json");
@@ -182,6 +203,25 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
   const pluginManifest = pluginLoaded.ok ? pluginLoaded.value : undefined;
   if (pluginLoaded.ok && !validatePluginSchema(pluginManifest)) {
     errors.push(...formatAjvErrors("plugin.json", validatePluginSchema.errors));
+  }
+
+  if (pluginManifest && typeof pluginManifest === "object" && !Array.isArray(pluginManifest)) {
+    for (const urlField of ["privacyPolicyUrl", "termsOfServiceUrl"]) {
+      const val = pluginManifest[urlField];
+      if (val !== undefined && typeof val === "string") {
+        try {
+          const parsed = new URL(val);
+          if (parsed.protocol !== "https:") {
+            errors.push(`plugin.json/${urlField}: must use https (${val})`);
+          }
+          if (parsed.username || parsed.password) {
+            errors.push(`plugin.json/${urlField}: must not contain userinfo`);
+          }
+        } catch {
+          errors.push(`plugin.json/${urlField}: is not a valid absolute URL`);
+        }
+      }
+    }
   }
 
   // 2. Validate mcp.json
@@ -278,6 +318,32 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
     }
   }
 
+  // 2b. Validate optional hooks.json
+  const hooksJsonPath = path.join(rootDir, "hooks.json");
+  const hooksCheck = checkContained(realRoot, hooksJsonPath);
+  if (hooksCheck.exists) {
+    if (!hooksCheck.contained) {
+      errors.push("hooks.json: resolves outside plugin root");
+    } else {
+      const hooksLoaded = loadJson(hooksJsonPath, "hooks.json", errors);
+      if (hooksLoaded.ok) {
+        const hooksConfig = hooksLoaded.value;
+        if (!validateHooksSchema(hooksConfig)) {
+          errors.push(...formatAjvErrors("hooks.json", validateHooksSchema.errors));
+        }
+        if (hooksConfig && typeof hooksConfig === "object" && !Array.isArray(hooksConfig)) {
+          const pluginVer = extractSchemaVersion(pluginManifest?.$schema);
+          const hooksVer = extractSchemaVersion(hooksConfig.$schema);
+          if (pluginVer && hooksVer && pluginVer !== hooksVer) {
+            errors.push(
+              `hooks.json: $schema version (${hooksVer}) does not match plugin.json (${pluginVer})`,
+            );
+          }
+        }
+      }
+    }
+  }
+
   // 3. Validate portable assets/
   const assetsDir = path.join(rootDir, "assets");
   const assetsCheck = checkContained(realRoot, assetsDir);
@@ -337,7 +403,8 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
     }
 
     for (const child of children) {
-      const skillFile = path.join(skillsDir, child.name, "SKILL.md");
+      const skillDir = path.join(skillsDir, child.name);
+      const skillFile = path.join(skillDir, "SKILL.md");
       const skillCheck = checkContained(realRoot, skillFile);
       if (!skillCheck.exists) {
         errors.push(`skills/${child.name}: missing SKILL.md`);
@@ -347,6 +414,7 @@ export function validatePlugin(rootDir = REPO_ROOT, options = {}) {
         errors.push(`skills/${child.name}/SKILL.md: resolves outside plugin root`);
         continue;
       }
+      checkTreeContained(realRoot, skillDir, `skills/${child.name}`, errors);
 
       const content = readFileSync(skillFile, "utf8");
       const parsed = parseFrontmatter(content);

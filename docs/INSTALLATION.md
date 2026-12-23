@@ -15,13 +15,13 @@ Before listing a client as supported, install the package in that client and com
 
 No API keys, tokens, or client secrets are included in `mcp.json`.
 
-## Agent Plugins clients
+## Agent Plugins v1.1.0 clients
 
-Point any Agent Plugins v1.1.0 client at this repository directory (or the portable plugin tarball from a tagged GitHub Release). The client loads:
+Point any [Agent Plugins v1.1.0 compatible client](https://agent-plugins.org/compatible-clients) — including **VS Code**, **Cursor**, **GitHub Copilot**, **ChatGPT & Codex**, **Kiro**, **Hermes Agent**, and **OpenClaw** — at this repository directory (or the portable plugin tarball from a tagged GitHub Release). The client loads:
 
-- `plugin.json` — plugin metadata and schema version (`1.1.0`)
+- `plugin.json` — plugin metadata, `privacyPolicyUrl`, `termsOfServiceUrl`, and schema version (`1.1.0`)
 - `mcp.json` — the `dataforstartups` Streamable HTTP MCP server
-- `skills/dataforstartups/SKILL.md` — directory discovery workflow and tool guidance
+- `skills/dataforstartups/SKILL.md` (and `references/datasets.md`) — discovery workflow, tool guidance, and schema reference for all 7 datasets
 - `assets/icon.png` / `assets/icon.svg` — plugin icon
 
 ## Claude Code
@@ -34,7 +34,7 @@ claude mcp add --transport http dataforstartups https://api.dataforstartups.io/m
 
 Then run `/mcp` inside Claude Code, select `dataforstartups`, and complete browser sign-in. Restart Claude Code if the server does not appear in `/mcp`.
 
-To install the skill alongside the MCP server, load this plugin directory or copy `skills/dataforstartups/SKILL.md` into your Claude skills directory.
+To install the skill alongside the MCP server, load this plugin directory or copy `skills/dataforstartups/` into your Claude skills directory.
 
 ## Codex
 
@@ -53,9 +53,9 @@ codex mcp login dataforstartups
 
 Restart Codex if it was running when you edited `config.toml`.
 
-## Cursor
+## Cursor, Kiro, and VS Code / GitHub Copilot
 
-Merge `dataforstartups` into `mcpServers` in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (all projects):
+Install this Agent Plugin directly via the client's plugin loader, or merge `dataforstartups` into `mcpServers` in `.cursor/mcp.json`, `.kiro/settings/mcp.json`, or `.vscode/mcp.json`:
 
 ```json
 {
@@ -67,7 +67,7 @@ Merge `dataforstartups` into `mcpServers` in `.cursor/mcp.json` (project) or `~/
 }
 ```
 
-Open Cursor Settings, locate `dataforstartups` in the MCP server list, and log in via the browser.
+Open the client's MCP settings, locate `dataforstartups`, and sign in via the browser.
 
 ## Other MCP clients
 
@@ -77,7 +77,7 @@ Register a remote MCP server named `dataforstartups` using Streamable HTTP at `h
 
 After installing in a target client, verify all four behaviors before declaring client support:
 
-1. **Discovery**: Confirm the client discovers the `dataforstartups` skill and MCP server without schema or manifest warnings.
-2. **Browser sign-in**: Trigger authentication and verify the OAuth flow opens `https://app.dataforstartups.io`, completes sign-in, and returns a working session (`list_datasets` returns `mac-app-directories`, `design-directories`, `mcp-directories`, and `startup-directories`).
-3. **Successful search**: Run a `query_directories` call (for example, `dataset: "startup-directories"`, `filters: { "status": "live" }`, `limit: 5`) and confirm returned facts are separated from recommendations, `last_verified` is cited, and no submission is claimed.
+1. **Discovery**: Confirm the client discovers the `dataforstartups` skill (including `references/datasets.md`) and MCP server without schema or manifest warnings.
+2. **Browser sign-in**: Trigger authentication and verify the OAuth flow opens `https://app.dataforstartups.io`, completes sign-in, and returns a working session (`list_datasets` returns all 7 datasets: `startup-directories`, `mcp-directories`, `design-directories`, `mac-app-directories`, `x-launches`, `startup-credits`, and `oss-perks`).
+3. **Successful search**: Run a `query_dataset` call (for example, `dataset: "startup-directories"`, `filters: { "status": "live" }`, `limit: 5`, or `dataset: "startup-credits"`, `sort: "value_usd"`, `limit: 5`) and confirm returned facts are separated from recommendations, `last_verified` is cited, and no submission/application is claimed.
 4. **Denied export (Free plan)**: Call `export_dataset` on a Free account and verify the client surfaces the `payment_required` error with its `checkout_url` without retrying in a loop.

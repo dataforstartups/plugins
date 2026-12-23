@@ -252,3 +252,82 @@ test("checks website skill endpoint parity when websiteSkillPath is provided", (
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("rejects non-HTTPS privacyPolicyUrl or termsOfServiceUrl in plugin.json", () => {
+  const dir = makeFixture();
+  try {
+    const manifest = JSON.parse(readFileSync(path.join(dir, "plugin.json"), "utf8"));
+    manifest.privacyPolicyUrl = "http://dataforstartups.io/privacy";
+    writeFileSync(path.join(dir, "plugin.json"), JSON.stringify(manifest, null, 2));
+
+    const result = validatePlugin(dir);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some((e) => e.includes("privacyPolicyUrl")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("validates optional hooks.json against Agent Plugins 1.1.0 schema and version parity", () => {
+  const dir = makeFixture();
+  try {
+    writeFileSync(
+      path.join(dir, "hooks.json"),
+      JSON.stringify(
+        {
+          $schema: "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+          hooks: {
+            SessionStart: [{ command: "./scripts/on-start.sh", args: ["--init"] }],
+          },
+        },
+        null,
+        2,
+      ),
+    );
+    const passResult = validatePlugin(dir);
+    assert.equal(
+      passResult.ok,
+      true,
+      `Expected valid hooks.json to pass, got: ${passResult.errors.join("; ")}`,
+    );
+
+    writeFileSync(
+      path.join(dir, "hooks.json"),
+      JSON.stringify(
+        {
+          $schema: "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+          hooks: { UnknownEvent: [] },
+        },
+        null,
+        2,
+      ),
+    );
+    const invalidResult = validatePlugin(dir);
+    assert.equal(invalidResult.ok, false);
+    assert.ok(invalidResult.errors.some((e) => e.includes("hooks.json")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("rejects symlinks escaping plugin root inside skill references/", () => {
+  const dir = makeFixture();
+  const outsideFile = path.join(os.tmpdir(), `outside-ref-${Date.now()}.md`);
+  try {
+    writeFileSync(outsideFile, "# outside\n");
+    mkdirSync(path.join(dir, "skills", "dataforstartups", "references"), {
+      recursive: true,
+    });
+    symlinkSync(
+      outsideFile,
+      path.join(dir, "skills", "dataforstartups", "references", "leak.md"),
+    );
+
+    const result = validatePlugin(dir);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some((e) => e.includes("resolves outside plugin root")));
+  } finally {
+    rmSync(outsideFile, { force: true });
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
