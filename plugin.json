@@ -2,8 +2,8 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "dataforstartups",
   "displayName": "DataForStartups",
-  "version": "0.1.0",
-  "description": "Growth datasets for founders served over MCP. Discover verified startup, MCP server, Mac app, and design directories.",
+  "version": "0.2.0",
+  "description": "Growth datasets for founders served over MCP. Query verified startup, MCP server, Mac app, and design directories, X launches, startup credits, and open-source perks.",
   "author": {
     "name": "DataForStartups",
     "url": "https://dataforstartups.io"
@@ -11,13 +11,19 @@
   "homepage": "https://dataforstartups.io/docs",
   "repository": "https://github.com/dataforstartups/plugins",
   "license": "MIT",
+  "privacyPolicyUrl": "https://dataforstartups.io/privacy",
+  "termsOfServiceUrl": "https://dataforstartups.io/terms",
   "keywords": [
     "dataforstartups",
     "startups",
     "directories",
+    "x-launches",
+    "startup-credits",
+    "oss-perks",
     "mcp",
     "growth",
     "launch",
-    "listings"
+    "listings",
+    "agent-plugins"
   ]
 }
