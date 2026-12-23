@@ -30,7 +30,7 @@ Datasets (3 schema families):
 - **X launches (`x_launch` schema)**:
   - `x-launches`: high-performing startup and AI launch posts on X with engagement metrics, opening hook types, and video breakdowns
 
-See [`references/datasets.md`](./references/datasets.md) for full field schemas, filter keys, enum values, and sort fields across all 3 families.
+When installed as the full Agent Plugin package, see [`references/datasets.md`](./references/datasets.md) for full field schemas, filter keys, enum values, and sort fields across all 3 families. When reading `SKILL.md` standalone (for example from `https://dataforstartups.io/skill.md`), call `describe_dataset` for exact filter keys/enums or see `https://dataforstartups.io/docs/schemas` (directories sort by `name`, `last_verified`, `domain_rating`, `monthly_visits`; perks sort by `value_usd`, `provider`, `last_verified`; `x-launches` sorts by `likes`, `views`, `posted_on`, `bookmarks`, `vs_usual`).
 
 Plans (`https://dataforstartups.io/pricing`):
 
