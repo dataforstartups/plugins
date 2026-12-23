@@ -53,14 +53,29 @@ codex mcp login dataforstartups
 
 Restart Codex if it was running when you edited `config.toml`.
 
-## Cursor, Kiro, and VS Code / GitHub Copilot
+## Cursor and Kiro
 
-Install this Agent Plugin directly via the client's plugin loader, or merge `dataforstartups` into `mcpServers` in `.cursor/mcp.json`, `.kiro/settings/mcp.json`, or `.vscode/mcp.json`:
+Install this Agent Plugin directly via the client's plugin loader, or merge `dataforstartups` into `mcpServers` in `.cursor/mcp.json` or `.kiro/settings/mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "dataforstartups": {
+      "url": "https://api.dataforstartups.io/mcp"
+    }
+  }
+}
+```
+
+## VS Code and GitHub Copilot
+
+Install this Agent Plugin directly via VS Code's Agent Plugins loader, or merge `dataforstartups` into `servers` in `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "dataforstartups": {
+      "type": "http",
       "url": "https://api.dataforstartups.io/mcp"
     }
   }

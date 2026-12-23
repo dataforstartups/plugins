@@ -70,12 +70,25 @@ Identify the client you are running in. If you cannot tell, ask the user.
   url = "https://api.dataforstartups.io/mcp"
   ```
 
-- **Cursor / Kiro / VS Code**: install this Agent Plugin directory directly, or merge into `mcpServers` in `.cursor/mcp.json`, `.kiro/settings/mcp.json`, or `.vscode/mcp.json` without overwriting other servers:
+- **Cursor / Kiro**: install this Agent Plugin directory directly, or merge into `mcpServers` in `.cursor/mcp.json` or `.kiro/settings/mcp.json` without overwriting other servers:
 
   ```json
   {
     "mcpServers": {
       "dataforstartups": {
+        "url": "https://api.dataforstartups.io/mcp"
+      }
+    }
+  }
+  ```
+
+- **VS Code / GitHub Copilot**: install this Agent Plugin directory directly, or merge into `servers` in `.vscode/mcp.json` without overwriting other servers:
+
+  ```json
+  {
+    "servers": {
+      "dataforstartups": {
+        "type": "http",
         "url": "https://api.dataforstartups.io/mcp"
       }
     }
