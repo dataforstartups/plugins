@@ -1,0 +1,25 @@
+{
+  "name": "@dataforstartups/plugins",
+  "version": "0.3.1",
+  "private": true,
+  "type": "module",
+  "description": "Portable Agent Plugins package for DataForStartups",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dataforstartups/plugins.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-datasets.mjs",
+    "validate": "node scripts/validate.mjs",
+    "check-contract": "node scripts/check-contract.mjs",
+    "test": "node --test scripts/*.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,2405 @@
+[
+  {
+    "id": "mac-app-directories",
+    "access": "free",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Slug of the directory. Stable across updates."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Name of the directory."
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "description": "Homepage of the directory."
+      },
+      {
+        "name": "submit_url",
+        "type": "string | null",
+        "description": "Page where you submit a listing."
+      },
+      {
+        "name": "dataset",
+        "type": "string",
+        "description": "Dataset id the row belongs to."
+      },
+      {
+        "name": "kind",
+        "type": "enum",
+        "values": [
+          "software_catalog",
+          "alternatives",
+          "github_list",
+          "menu_bar",
+          "launch_platform",
+          "marketplace"
+        ],
+        "description": "Type of directory."
+      },
+      {
+        "name": "submit_via",
+        "type": "enum",
+        "values": [
+          "form",
+          "pull_request",
+          "issue",
+          "cli",
+          "email",
+          "launch",
+          "application",
+          "account",
+          "unknown"
+        ],
+        "description": "How you submit a listing."
+      },
+      {
+        "name": "cost",
+        "type": "enum",
+        "values": ["free", "paid", "free_and_paid", "unknown"],
+        "description": "What a listing costs."
+      },
+      {
+        "name": "price_usd",
+        "type": "number | null",
+        "description": "Price in US dollars of the cheapest paid option. Null when there is none or it is not known."
+      },
+      {
+        "name": "link_rel",
+        "type": "enum",
+        "values": [
+          "dofollow",
+          "nofollow",
+          "ugc",
+          "sponsored",
+          "none",
+          "mixed",
+          "conditional",
+          "unknown"
+        ],
+        "description": "The rel of the link a listing gets."
+      },
+      {
+        "name": "requires_account",
+        "type": "boolean | null",
+        "description": "Whether you need an account on the directory to submit. Null when not known."
+      },
+      {
+        "name": "requires_backlink",
+        "type": "boolean | null",
+        "description": "Whether the free listing asks you to link back to the directory from your site. Null when not known."
+      },
+      {
+        "name": "requirements",
+        "type": "string | null",
+        "description": "Conditions a product must meet to be listed, such as open-source apps only."
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "values": ["live", "paused", "dead"],
+        "description": "Whether the directory takes submissions."
+      },
+      {
+        "name": "last_verified",
+        "type": "date",
+        "description": "Day the submit page was last checked, as an ISO date."
+      },
+      {
+        "name": "notes",
+        "type": "string | null",
+        "description": "Anything else worth knowing before you submit."
+      },
+      {
+        "name": "domain_rating",
+        "type": "number | null",
+        "description": "Ahrefs Domain Rating (0-100) when available."
+      },
+      {
+        "name": "monthly_visits",
+        "type": "number | null",
+        "description": "Estimated monthly visits when available."
+      },
+      {
+        "name": "category",
+        "type": "string | null",
+        "values": [
+          "AI tool directory",
+          "SaaS directory",
+          "general web directory",
+          "launch platform",
+          "review site",
+          "community",
+          "startup database",
+          "MCP directory",
+          "agent/plugin marketplace",
+          "app/integration marketplace",
+          "API-dev directory",
+          "newsletter"
+        ],
+        "description": "What the directory lists, in finer groups than kind, when available."
+      },
+      {
+        "name": "cost_text",
+        "type": "string | null",
+        "description": "What a listing costs, with every price, such as freemium ($29, $49)."
+      },
+      {
+        "name": "previous_month_visits",
+        "type": "number | null",
+        "description": "Visits in the month before traffic_month."
+      },
+      {
+        "name": "two_months_ago_visits",
+        "type": "number | null",
+        "description": "Visits two months before traffic_month."
+      },
+      {
+        "name": "traffic_month",
+        "type": "string | null",
+        "description": "Month monthly_visits was measured in, as YYYY-MM."
+      },
+      {
+        "name": "traffic_trend_pct",
+        "type": "number | null",
+        "description": "Change in visits over the three months, in percent."
+      },
+      {
+        "name": "ai_traffic_pct",
+        "type": "number | null",
+        "description": "Share of visits that come from AI search, in percent."
+      },
+      {
+        "name": "top_country",
+        "type": "string | null",
+        "description": "Country with the most visits, as an ISO code."
+      },
+      {
+        "name": "global_rank",
+        "type": "number | null",
+        "description": "Similarweb global rank."
+      },
+      {
+        "name": "metrics_for",
+        "type": "string | null",
+        "values": ["this site", "parent platform"],
+        "description": "Whether the visits and Domain Rating are of the directory itself or of the platform it is a page of."
+      }
+    ],
+    "filters": [
+      {
+        "name": "kind",
+        "type": "enum",
+        "values": [
+          "software_catalog",
+          "alternatives",
+          "github_list",
+          "menu_bar",
+          "launch_platform",
+          "marketplace"
+        ]
+      },
+      {
+        "name": "cost",
+        "type": "enum",
+        "values": ["free", "paid", "free_and_paid", "unknown"]
+      },
+      {
+        "name": "link_rel",
+        "type": "enum",
+        "values": [
+          "dofollow",
+          "nofollow",
+          "ugc",
+          "sponsored",
+          "none",
+          "mixed",
+          "conditional",
+          "unknown"
+        ]
+      },
+      {
+        "name": "submit_via",
+        "type": "enum",
+        "values": [
+          "form",
+          "pull_request",
+          "issue",
+          "cli",
+          "email",
+          "launch",
+          "application",
+          "account",
+          "unknown"
+        ]
+      },
+      {
+        "name": "requires_backlink",
+        "type": "boolean"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "values": ["live", "paused", "dead"]
+      },
+      {
+        "name": "category",
+        "type": "enum",
+        "values": [
+          "AI tool directory",
+          "SaaS directory",
+          "general web directory",
+          "launch platform",
+          "review site",
+          "community",
+          "startup database",
+          "MCP directory",
+          "agent/plugin marketplace",
+          "app/integration marketplace",
+          "API-dev directory",
+          "newsletter"
+        ]
+      },
+      {
+        "name": "min_domain_rating",
+        "type": "number"
+      },
+      {
+        "name": "min_monthly_visits",
+        "type": "number"
+      },
+      {
+        "name": "verified_after",
+        "type": "date"
+      }
+    ],
+    "sorts": ["name", "last_verified", "domain_rating", "monthly_visits"]
+  },
+  {
+    "id": "design-directories",
+    "access": "free",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Slug of the directory. Stable across updates."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Name of the directory."
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "description": "Homepage of the directory."
+      },
+      {
+        "name": "submit_url",
+        "type": "string | null",
+        "description": "Page where you submit a listing."
+      },
+      {
+        "name": "dataset",
+        "type": "string",
+        "description": "Dataset id the row belongs to."
+      },
+      {
+        "name": "kind",
+        "type": "enum",
+        "values": [
+          "tool_directory",
+          "plugin_marketplace",
+          "site_gallery",
+          "link_roundup",
+          "launch_platform"
+        ],
+        "description": "Type of directory."
+      },
+      {
+        "name": "submit_via",
+        "type": "enum",
+        "values": [
+          "form",
+          "pull_request",
+          "issue",
+          "cli",
+          "email",
+          "launch",
+          "application",
+          "account",
+          "unknown"
+        ],
+        "description": "How you submit a listing."
+      },
+      {
+        "name": "cost",
+        "type": "enum",
+        "values": ["free", "paid", "free_and_paid", "unknown"],
+        "description": "What a listing costs."
+      },
+      {
+        "name": "price_usd",
+        "type": "number | null",
+        "description": "Price in US dollars of the cheapest paid option. Null when there is none or it is not known."
+      },
+      {
+        "name": "link_rel",
+        "type": "enum",
+        "values": [
+          "dofollow",
+          "nofollow",
+          "ugc",
+          "sponsored",
+          "none",
+          "mixed",
+          "conditional",
+          "unknown"
+        ],
+        "description": "The rel of the link a listing gets."
+      },
+      {
+        "name": "requires_account",
+        "type": "boolean | null",
+        "description": "Whether you need an account on the directory to submit. Null when not known."
+      },
+      {
+        "name": "requires_backlink",
+        "type": "boolean | null",
+        "description": "Whether the free listing asks you to link back to the directory from your site. Null when not known."
+      },
+      {
+        "name": "requirements",
+        "type": "string | null",
+        "description": "Conditions a product must meet to be listed, such as open-source apps only."
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "values": ["live", "paused", "dead"],
+        "description": "Whether the directory takes submissions."
+      },
+      {
+        "name": "last_verified",
+        "type": "date",
+        "description": "Day the submit page was last checked, as an ISO date."
+      },
+      {
+        "name": "notes",
+        "type": "string | null",
+        "description": "Anything else worth knowing before you submit."
+      },
+      {
+        "name": "domain_rating",
+        "type": "number | null",
+        "description": "Ahrefs Domain Rating (0-100) when available."
+      },
+      {
+        "name": "monthly_visits",
+        "type": "number | null",
+        "description": "Estimated monthly visits when available."
+      },
+      {
+        "name": "category",
+        "type": "string | null",
+        "values": [
+          "AI tool directory",
+          "SaaS directory",
+          "general web directory",
+          "launch platform",
+          "review site",
+          "community",
+          "startup database",
+          "MCP directory",
+          "agent/plugin marketplace",
+          "app/integration marketplace",
+          "API-dev directory",
+          "newsletter"
+        ],
+        "description": "What the directory lists, in finer groups than kind, when available."
+      },
+      {
+        "name": "cost_text",
+        "type": "string | null",
+        "description": "What a listing costs, with every price, such as freemium ($29, $49)."
+      },
+      {
+        "name": "previous_month_visits",
+        "type": "number | null",
+        "description": "Visits in the month before traffic_month."
+      },
+      {
+        "name": "two_months_ago_visits",
+        "type": "number | null",
+        "description": "Visits two months before traffic_month."
+      },
+      {
+        "name": "traffic_month",
+        "type": "string | null",
+        "description": "Month monthly_visits was measured in, as YYYY-MM."
+      },
+      {
+        "name": "traffic_trend_pct",
+        "type": "number | null",
+        "description": "Change in visits over the three months, in percent."
+      },
+      {
+        "name": "ai_traffic_pct",
+        "type": "number | null",
+        "description": "Share of visits that come from AI search, in percent."
+      },
+      {
+        "name": "top_country",
+        "type": "string | null",
+        "description": "Country with the most visits, as an ISO code."
+      },
+      {
+        "name": "global_rank",
+        "type": "number | null",
+        "description": "Similarweb global rank."
+      },
+      {
+        "name": "metrics_for",
+        "type": "string | null",
+        "values": ["this site", "parent platform"],
+        "description": "Whether the visits and Domain Rating are of the directory itself or of the platform it is a page of."
+      }
+    ],
+    "filters": [
+      {
+        "name": "kind",
+        "type": "enum",
+        "values": [
+          "tool_directory",
+          "plugin_marketplace",
+          "site_gallery",
+          "link_roundup",
+          "launch_platform"
+        ]
+      },
+      {
+        "name": "cost",
+        "type": "enum",
+        "values": ["free", "paid", "free_and_paid", "unknown"]
+      },
+      {
+        "name": "link_rel",
+        "type": "enum",
+        "values": [
+          "dofollow",
+          "nofollow",
+          "ugc",
+          "sponsored",
+          "none",
+          "mixed",
+          "conditional",
+          "unknown"
+        ]
+      },
+      {
+        "name": "submit_via",
+        "type": "enum",
+        "values": [
+          "form",
+          "pull_request",
+          "issue",
+          "cli",
+          "email",
+          "launch",
+          "application",
+          "account",
+          "unknown"
+        ]
+      },
+      {
+        "name": "requires_backlink",
+        "type": "boolean"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "values": ["live", "paused", "dead"]
+      },
+      {
+        "name": "category",
+        "type": "enum",
+        "values": [
+          "AI tool directory",
+          "SaaS directory",
+          "general web directory",
+          "launch platform",
+          "review site",
+          "community",
+          "startup database",
+          "MCP directory",
+          "agent/plugin marketplace",
+          "app/integration marketplace",
+          "API-dev directory",
+          "newsletter"
+        ]
+      },
+      {
+        "name": "min_domain_rating",
+        "type": "number"
+      },
+      {
+        "name": "min_monthly_visits",
+        "type": "number"
+      },
+      {
+        "name": "verified_after",
+        "type": "date"
+      }
+    ],
+    "sorts": ["name", "last_verified", "domain_rating", "monthly_visits"]
+  },
+  {
+    "id": "mcp-directories",
+    "access": "free",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Slug of the directory. Stable across updates."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Name of the directory."
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "description": "Homepage of the directory."
+      },
+      {
+        "name": "submit_url",
+        "type": "string | null",
+        "description": "Page where you submit a listing."
+      },
+      {
+        "name": "dataset",
+        "type": "string",
+        "description": "Dataset id the row belongs to."
+      },
+      {
+        "name": "kind",
+        "type": "enum",
+        "values": ["registry", "directory", "github_list", "ai_app"],
+        "description": "Type of directory."
+      },
+      {
+        "name": "submit_via",
+        "type": "enum",
+        "values": [
+          "form",
+          "pull_request",
+          "issue",
+          "cli",
+          "email",
+          "launch",
+          "application",
+          "account",
+          "unknown"
+        ],
+        "description": "How you submit a listing."
+      },
+      {
+        "name": "cost",
+        "type": "enum",
+        "values": ["free", "paid", "free_and_paid", "unknown"],
+        "description": "What a listing costs."
+      },
+      {
+        "name": "price_usd",
+        "type": "number | null",
+        "description": "Price in US dollars of the cheapest paid option. Null when there is none or it is not known."
+      },
+      {
+        "name": "link_rel",
+        "type": "enum",
+        "values": [
+          "dofollow",
+          "nofollow",
+          "ugc",
+          "sponsored",
+          "none",
+          "mixed",
+          "conditional",
+          "unknown"
+        ],
+        "description": "The rel of the link a listing gets."
+      },
+      {
+        "name": "requires_account",
+        "type": "boolean | null",
+        "description": "Whether you need an account on the directory to submit. Null when not known."
+      },
+      {
+        "name": "requires_backlink",
+        "type": "boolean | null",
+        "description": "Whether the free listing asks you to link back to the directory from your site. Null when not known."
+      },
+      {
+        "name": "requirements",
+        "type": "string | null",
+        "description": "Conditions a product must meet to be listed, such as open-source apps only."
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "values": ["live", "paused", "dead"],
+        "description": "Whether the directory takes submissions."
+      },
+      {
+        "name": "last_verified",
+        "type": "date",
+        "description": "Day the submit page was last checked, as an ISO date."
+      },
+      {
+        "name": "notes",
+        "type": "string | null",
+        "description": "Anything else worth knowing before you submit."
+      },
+      {
+        "name": "domain_rating",
+        "type": "number | null",
+        "description": "Ahrefs Domain Rating (0-100) when available."
+      },
+      {
+        "name": "monthly_visits",
+        "type": "number | null",
+        "description": "Estimated monthly visits when available."
+      },
+      {
+        "name": "category",
+        "type": "string | null",
+        "values": [
+          "AI tool directory",
+          "SaaS directory",
+          "general web directory",
+          "launch platform",
+          "review site",
+          "community",
+          "startup database",
+          "MCP directory",
+          "agent/plugin marketplace",
+          "app/integration marketplace",
+          "API-dev directory",
+          "newsletter"
+        ],
+        "description": "What the directory lists, in finer groups than kind, when available."
+      },
+      {
+        "name": "cost_text",
+        "type": "string | null",
+        "description": "What a listing costs, with every price, such as freemium ($29, $49)."
+      },
+      {
+        "name": "previous_month_visits",
+        "type": "number | null",
+        "description": "Visits in the month before traffic_month."
+      },
+      {
+        "name": "two_months_ago_visits",
+        "type": "number | null",
+        "description": "Visits two months before traffic_month."
+      },
+      {
+        "name": "traffic_month",
+        "type": "string | null",
+        "description": "Month monthly_visits was measured in, as YYYY-MM."
+      },
+      {
+        "name": "traffic_trend_pct",
+        "type": "number | null",
+        "description": "Change in visits over the three months, in percent."
+      },
+      {
+        "name": "ai_traffic_pct",
+        "type": "number | null",
+        "description": "Share of visits that come from AI search, in percent."
+      },
+      {
+        "name": "top_country",
+        "type": "string | null",
+        "description": "Country with the most visits, as an ISO code."
+      },
+      {
+        "name": "global_rank",
+        "type": "number | null",
+        "description": "Similarweb global rank."
+      },
+      {
+        "name": "metrics_for",
+        "type": "string | null",
+        "values": ["this site", "parent platform"],
+        "description": "Whether the visits and Domain Rating are of the directory itself or of the platform it is a page of."
+      }
+    ],
+    "filters": [
+      {
+        "name": "kind",
+        "type": "enum",
+        "values": ["registry", "directory", "github_list", "ai_app"]
+      },
+      {
+        "name": "cost",
+        "type": "enum",
+        "values": ["free", "paid", "free_and_paid", "unknown"]
+      },
+      {
+        "name": "link_rel",
+        "type": "enum",
+        "values": [
+          "dofollow",
+          "nofollow",
+          "ugc",
+          "sponsored",
+          "none",
+          "mixed",
+          "conditional",
+          "unknown"
+        ]
+      },
+      {
+        "name": "submit_via",
+        "type": "enum",
+        "values": [
+          "form",
+          "pull_request",
+          "issue",
+          "cli",
+          "email",
+          "launch",
+          "application",
+          "account",
+          "unknown"
+        ]
+      },
+      {
+        "name": "requires_backlink",
+        "type": "boolean"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "values": ["live", "paused", "dead"]
+      },
+      {
+        "name": "category",
+        "type": "enum",
+        "values": [
+          "AI tool directory",
+          "SaaS directory",
+          "general web directory",
+          "launch platform",
+          "review site",
+          "community",
+          "startup database",
+          "MCP directory",
+          "agent/plugin marketplace",
+          "app/integration marketplace",
+          "API-dev directory",
+          "newsletter"
+        ]
+      },
+      {
+        "name": "min_domain_rating",
+        "type": "number"
+      },
+      {
+        "name": "min_monthly_visits",
+        "type": "number"
+      },
+      {
+        "name": "verified_after",
+        "type": "date"
+      }
+    ],
+    "sorts": ["name", "last_verified", "domain_rating", "monthly_visits"]
+  },
+  {
+    "id": "startup-directories",
+    "access": "free",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Slug of the directory. Stable across updates."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Name of the directory."
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "description": "Homepage of the directory."
+      },
+      {
+        "name": "submit_url",
+        "type": "string | null",
+        "description": "Page where you submit a listing."
+      },
+      {
+        "name": "dataset",
+        "type": "string",
+        "description": "Dataset id the row belongs to."
+      },
+      {
+        "name": "kind",
+        "type": "enum",
+        "values": [
+          "launch_platform",
+          "directory",
+          "review_site",
+          "community",
+          "newsletter",
+          "press",
+          "marketplace"
+        ],
+        "description": "Type of directory."
+      },
+      {
+        "name": "submit_via",
+        "type": "enum",
+        "values": [
+          "form",
+          "pull_request",
+          "issue",
+          "cli",
+          "email",
+          "launch",
+          "application",
+          "account",
+          "unknown"
+        ],
+        "description": "How you submit a listing."
+      },
+      {
+        "name": "cost",
+        "type": "enum",
+        "values": ["free", "paid", "free_and_paid", "unknown"],
+        "description": "What a listing costs."
+      },
+      {
+        "name": "price_usd",
+        "type": "number | null",
+        "description": "Price in US dollars of the cheapest paid option. Null when there is none or it is not known."
+      },
+      {
+        "name": "link_rel",
+        "type": "enum",
+        "values": [
+          "dofollow",
+          "nofollow",
+          "ugc",
+          "sponsored",
+          "none",
+          "mixed",
+          "conditional",
+          "unknown"
+        ],
+        "description": "The rel of the link a listing gets."
+      },
+      {
+        "name": "requires_account",
+        "type": "boolean | null",
+        "description": "Whether you need an account on the directory to submit. Null when not known."
+      },
+      {
+        "name": "requires_backlink",
+        "type": "boolean | null",
+        "description": "Whether the free listing asks you to link back to the directory from your site. Null when not known."
+      },
+      {
+        "name": "requirements",
+        "type": "string | null",
+        "description": "Conditions a product must meet to be listed, such as open-source apps only."
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "values": ["live", "paused", "dead"],
+        "description": "Whether the directory takes submissions."
+      },
+      {
+        "name": "last_verified",
+        "type": "date",
+        "description": "Day the submit page was last checked, as an ISO date."
+      },
+      {
+        "name": "notes",
+        "type": "string | null",
+        "description": "Anything else worth knowing before you submit."
+      },
+      {
+        "name": "domain_rating",
+        "type": "number | null",
+        "description": "Ahrefs Domain Rating (0-100) when available."
+      },
+      {
+        "name": "monthly_visits",
+        "type": "number | null",
+        "description": "Estimated monthly visits when available."
+      },
+      {
+        "name": "category",
+        "type": "string | null",
+        "values": [
+          "AI tool directory",
+          "SaaS directory",
+          "general web directory",
+          "launch platform",
+          "review site",
+          "community",
+          "startup database",
+          "MCP directory",
+          "agent/plugin marketplace",
+          "app/integration marketplace",
+          "API-dev directory",
+          "newsletter"
+        ],
+        "description": "What the directory lists, in finer groups than kind, when available."
+      },
+      {
+        "name": "cost_text",
+        "type": "string | null",
+        "description": "What a listing costs, with every price, such as freemium ($29, $49)."
+      },
+      {
+        "name": "previous_month_visits",
+        "type": "number | null",
+        "description": "Visits in the month before traffic_month."
+      },
+      {
+        "name": "two_months_ago_visits",
+        "type": "number | null",
+        "description": "Visits two months before traffic_month."
+      },
+      {
+        "name": "traffic_month",
+        "type": "string | null",
+        "description": "Month monthly_visits was measured in, as YYYY-MM."
+      },
+      {
+        "name": "traffic_trend_pct",
+        "type": "number | null",
+        "description": "Change in visits over the three months, in percent."
+      },
+      {
+        "name": "ai_traffic_pct",
+        "type": "number | null",
+        "description": "Share of visits that come from AI search, in percent."
+      },
+      {
+        "name": "top_country",
+        "type": "string | null",
+        "description": "Country with the most visits, as an ISO code."
+      },
+      {
+        "name": "global_rank",
+        "type": "number | null",
+        "description": "Similarweb global rank."
+      },
+      {
+        "name": "metrics_for",
+        "type": "string | null",
+        "values": ["this site", "parent platform"],
+        "description": "Whether the visits and Domain Rating are of the directory itself or of the platform it is a page of."
+      }
+    ],
+    "filters": [
+      {
+        "name": "kind",
+        "type": "enum",
+        "values": [
+          "launch_platform",
+          "directory",
+          "review_site",
+          "community",
+          "newsletter",
+          "press",
+          "marketplace"
+        ]
+      },
+      {
+        "name": "cost",
+        "type": "enum",
+        "values": ["free", "paid", "free_and_paid", "unknown"]
+      },
+      {
+        "name": "link_rel",
+        "type": "enum",
+        "values": [
+          "dofollow",
+          "nofollow",
+          "ugc",
+          "sponsored",
+          "none",
+          "mixed",
+          "conditional",
+          "unknown"
+        ]
+      },
+      {
+        "name": "submit_via",
+        "type": "enum",
+        "values": [
+          "form",
+          "pull_request",
+          "issue",
+          "cli",
+          "email",
+          "launch",
+          "application",
+          "account",
+          "unknown"
+        ]
+      },
+      {
+        "name": "requires_backlink",
+        "type": "boolean"
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "values": ["live", "paused", "dead"]
+      },
+      {
+        "name": "category",
+        "type": "enum",
+        "values": [
+          "AI tool directory",
+          "SaaS directory",
+          "general web directory",
+          "launch platform",
+          "review site",
+          "community",
+          "startup database",
+          "MCP directory",
+          "agent/plugin marketplace",
+          "app/integration marketplace",
+          "API-dev directory",
+          "newsletter"
+        ]
+      },
+      {
+        "name": "min_domain_rating",
+        "type": "number"
+      },
+      {
+        "name": "min_monthly_visits",
+        "type": "number"
+      },
+      {
+        "name": "verified_after",
+        "type": "date"
+      }
+    ],
+    "sorts": ["name", "last_verified", "domain_rating", "monthly_visits"]
+  },
+  {
+    "id": "x-launches",
+    "access": "free",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "X status id of the launch post."
+      },
+      {
+        "name": "product",
+        "type": "string | null",
+        "description": "Product name announced in the launch."
+      },
+      {
+        "name": "company",
+        "type": "string | null",
+        "description": "Company or team behind the launch."
+      },
+      {
+        "name": "handle",
+        "type": "string",
+        "description": "X handle that posted the launch."
+      },
+      {
+        "name": "post_url",
+        "type": "string",
+        "description": "Direct URL to the X post."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "description": "Full text of the launch post."
+      },
+      {
+        "name": "first_line",
+        "type": "string | null",
+        "description": "Opening hook line of the post."
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "description": "Product category (for example, AI agents)."
+      },
+      {
+        "name": "launch_type",
+        "type": "enum",
+        "values": ["new_product", "feature", "open_source", "model"],
+        "description": "Kind of launch announcement."
+      },
+      {
+        "name": "hook_type",
+        "type": "string | null",
+        "description": "Classified opening hook pattern."
+      },
+      {
+        "name": "posted_by",
+        "type": "enum",
+        "values": ["company", "founder", "other"],
+        "description": "Whether posted by company, founder, or other account."
+      },
+      {
+        "name": "posted_on",
+        "type": "date",
+        "description": "ISO date the launch was posted on X."
+      },
+      {
+        "name": "language",
+        "type": "string | null",
+        "description": "ISO language code of the speech in the launch video."
+      },
+      {
+        "name": "likes",
+        "type": "number",
+        "description": "Like count on the post."
+      },
+      {
+        "name": "views",
+        "type": "number",
+        "description": "View count on the post."
+      },
+      {
+        "name": "bookmarks",
+        "type": "number",
+        "description": "Bookmark count on the post."
+      },
+      {
+        "name": "replies",
+        "type": "number",
+        "description": "Reply count on the post."
+      },
+      {
+        "name": "reposts",
+        "type": "number",
+        "description": "Repost count on the post."
+      },
+      {
+        "name": "quotes",
+        "type": "number",
+        "description": "Quote post count."
+      },
+      {
+        "name": "followers",
+        "type": "number | null",
+        "description": "Follower count of the posting account."
+      },
+      {
+        "name": "vs_usual",
+        "type": "number | null",
+        "description": "Engagement multiplier relative to the account's usual posts."
+      },
+      {
+        "name": "has_video",
+        "type": "boolean",
+        "description": "Whether the launch post includes a video."
+      },
+      {
+        "name": "media_type",
+        "type": "string | null",
+        "description": "Primary media format attached to the post."
+      },
+      {
+        "name": "video_url",
+        "type": "string | null",
+        "description": "Direct video asset URL when available."
+      },
+      {
+        "name": "video_seconds",
+        "type": "number | null",
+        "description": "Duration of the launch video in seconds."
+      },
+      {
+        "name": "video_style",
+        "type": "string | null",
+        "description": "Production style of the video (for example, demo, mixed, motion)."
+      },
+      {
+        "name": "video_shows",
+        "type": "string | null",
+        "description": "Summary of what the launch video shows."
+      },
+      {
+        "name": "has_speech",
+        "type": "boolean | null",
+        "description": "Whether the video contains spoken narration."
+      },
+      {
+        "name": "shows_product",
+        "type": "boolean | null",
+        "description": "Whether the video shows the actual product UI."
+      },
+      {
+        "name": "transcript",
+        "type": "string | null",
+        "description": "What is said in the launch video."
+      },
+      {
+        "name": "on_screen_text",
+        "type": "string | null",
+        "description": "Notable on-screen text shown in the video."
+      },
+      {
+        "name": "likely_paid_views",
+        "type": "boolean | null",
+        "description": "Heuristic flag for likely promoted views."
+      },
+      {
+        "name": "last_verified",
+        "type": "date",
+        "description": "ISO date the row was last verified."
+      }
+    ],
+    "filters": [
+      {
+        "name": "category",
+        "type": "string"
+      },
+      {
+        "name": "launch_type",
+        "type": "enum",
+        "values": ["new_product", "feature", "open_source", "model"]
+      },
+      {
+        "name": "posted_by",
+        "type": "enum",
+        "values": ["company", "founder", "other"]
+      },
+      {
+        "name": "handle",
+        "type": "string"
+      },
+      {
+        "name": "company",
+        "type": "string"
+      },
+      {
+        "name": "hook_type",
+        "type": "string"
+      },
+      {
+        "name": "video_style",
+        "type": "string"
+      },
+      {
+        "name": "has_video",
+        "type": "boolean"
+      },
+      {
+        "name": "shows_product",
+        "type": "boolean"
+      },
+      {
+        "name": "from_date",
+        "type": "date"
+      },
+      {
+        "name": "min_likes",
+        "type": "number"
+      },
+      {
+        "name": "min_views",
+        "type": "number"
+      },
+      {
+        "name": "verified_after",
+        "type": "date"
+      }
+    ],
+    "sorts": ["likes", "views", "posted_on", "bookmarks", "vs_usual"]
+  },
+  {
+    "id": "startup-credits",
+    "access": "free",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Slug of the program. Stable across updates."
+      },
+      {
+        "name": "dataset",
+        "type": "string",
+        "description": "Dataset id the row belongs to."
+      },
+      {
+        "name": "provider",
+        "type": "string",
+        "description": "Company or organization offering the perk or credit."
+      },
+      {
+        "name": "program",
+        "type": "string",
+        "description": "Official name of the credit or perk program."
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "description": "Program landing page URL."
+      },
+      {
+        "name": "apply_url",
+        "type": "string | null",
+        "description": "Direct application URL when separate from the homepage."
+      },
+      {
+        "name": "category",
+        "type": "enum",
+        "values": [
+          "ai",
+          "analytics",
+          "cloud",
+          "data",
+          "design",
+          "devtools",
+          "finance",
+          "legal-hr",
+          "perk-bundles",
+          "productivity",
+          "sales-marketing"
+        ],
+        "description": "Product or infrastructure category."
+      },
+      {
+        "name": "perk_type",
+        "type": "enum",
+        "values": [
+          "credits",
+          "free_plan",
+          "discount",
+          "fee_waiver",
+          "grant",
+          "other"
+        ],
+        "description": "Type of benefit offered."
+      },
+      {
+        "name": "value_usd",
+        "type": "number | null",
+        "description": "Maximum stated dollar value in USD when quantified; null otherwise."
+      },
+      {
+        "name": "value_text",
+        "type": "string",
+        "description": "Human-readable summary of the credits or perk value."
+      },
+      {
+        "name": "description",
+        "type": "string | null",
+        "description": "Detailed summary of what the program includes."
+      },
+      {
+        "name": "requires_partner",
+        "type": "boolean",
+        "description": "Whether claiming requires an investor, accelerator, or partner organization."
+      },
+      {
+        "name": "eligibility",
+        "type": "string | null",
+        "description": "Qualification criteria for applicants."
+      },
+      {
+        "name": "requirements",
+        "type": "string | null",
+        "description": "Ongoing conditions such as attribution badges or license terms."
+      },
+      {
+        "name": "duration",
+        "type": "string | null",
+        "description": "How long the credits or free plan remain valid."
+      },
+      {
+        "name": "tags",
+        "type": "string | null",
+        "description": "Comma-separated topic tags when available."
+      },
+      {
+        "name": "last_verified",
+        "type": "date",
+        "description": "ISO date the program was last verified."
+      }
+    ],
+    "filters": [
+      {
+        "name": "category",
+        "type": "enum",
+        "values": [
+          "ai",
+          "analytics",
+          "cloud",
+          "data",
+          "design",
+          "devtools",
+          "finance",
+          "legal-hr",
+          "perk-bundles",
+          "productivity",
+          "sales-marketing"
+        ]
+      },
+      {
+        "name": "perk_type",
+        "type": "enum",
+        "values": [
+          "credits",
+          "free_plan",
+          "discount",
+          "fee_waiver",
+          "grant",
+          "other"
+        ]
+      },
+      {
+        "name": "requires_partner",
+        "type": "boolean"
+      },
+      {
+        "name": "min_value_usd",
+        "type": "number"
+      },
+      {
+        "name": "provider",
+        "type": "string"
+      },
+      {
+        "name": "verified_after",
+        "type": "date"
+      }
+    ],
+    "sorts": ["value_usd", "provider", "last_verified"]
+  },
+  {
+    "id": "oss-perks",
+    "access": "free",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Slug of the program. Stable across updates."
+      },
+      {
+        "name": "dataset",
+        "type": "string",
+        "description": "Dataset id the row belongs to."
+      },
+      {
+        "name": "provider",
+        "type": "string",
+        "description": "Company or organization offering the perk or credit."
+      },
+      {
+        "name": "program",
+        "type": "string",
+        "description": "Official name of the credit or perk program."
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "description": "Program landing page URL."
+      },
+      {
+        "name": "apply_url",
+        "type": "string | null",
+        "description": "Direct application URL when separate from the homepage."
+      },
+      {
+        "name": "category",
+        "type": "enum",
+        "values": [
+          "ai",
+          "analytics",
+          "ci-cd",
+          "communication",
+          "credentials",
+          "devtools",
+          "funding",
+          "hosting",
+          "infrastructure",
+          "monitoring",
+          "security",
+          "support",
+          "testing"
+        ],
+        "description": "Product or infrastructure category."
+      },
+      {
+        "name": "perk_type",
+        "type": "enum",
+        "values": [
+          "credits",
+          "free_plan",
+          "discount",
+          "fee_waiver",
+          "grant",
+          "other"
+        ],
+        "description": "Type of benefit offered."
+      },
+      {
+        "name": "value_usd",
+        "type": "number | null",
+        "description": "Maximum stated dollar value in USD when quantified; null otherwise."
+      },
+      {
+        "name": "value_text",
+        "type": "string",
+        "description": "Human-readable summary of the credits or perk value."
+      },
+      {
+        "name": "description",
+        "type": "string | null",
+        "description": "Detailed summary of what the program includes."
+      },
+      {
+        "name": "requires_partner",
+        "type": "boolean",
+        "description": "Whether claiming requires an investor, accelerator, or partner organization."
+      },
+      {
+        "name": "eligibility",
+        "type": "string | null",
+        "description": "Qualification criteria for applicants."
+      },
+      {
+        "name": "requirements",
+        "type": "string | null",
+        "description": "Ongoing conditions such as attribution badges or license terms."
+      },
+      {
+        "name": "duration",
+        "type": "string | null",
+        "description": "How long the credits or free plan remain valid."
+      },
+      {
+        "name": "tags",
+        "type": "string | null",
+        "description": "Comma-separated topic tags when available."
+      },
+      {
+        "name": "last_verified",
+        "type": "date",
+        "description": "ISO date the program was last verified."
+      }
+    ],
+    "filters": [
+      {
+        "name": "category",
+        "type": "enum",
+        "values": [
+          "ai",
+          "analytics",
+          "ci-cd",
+          "communication",
+          "credentials",
+          "devtools",
+          "funding",
+          "hosting",
+          "infrastructure",
+          "monitoring",
+          "security",
+          "support",
+          "testing"
+        ]
+      },
+      {
+        "name": "perk_type",
+        "type": "enum",
+        "values": [
+          "credits",
+          "free_plan",
+          "discount",
+          "fee_waiver",
+          "grant",
+          "other"
+        ]
+      },
+      {
+        "name": "requires_partner",
+        "type": "boolean"
+      },
+      {
+        "name": "min_value_usd",
+        "type": "number"
+      },
+      {
+        "name": "provider",
+        "type": "string"
+      },
+      {
+        "name": "verified_after",
+        "type": "date"
+      }
+    ],
+    "sorts": ["value_usd", "provider", "last_verified"]
+  },
+  {
+    "id": "ambassador-programs",
+    "access": "free",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Slug of the program. Stable across updates."
+      },
+      {
+        "name": "dataset",
+        "type": "string",
+        "description": "Dataset id the row belongs to."
+      },
+      {
+        "name": "company",
+        "type": "string",
+        "description": "Company or organization that runs the program."
+      },
+      {
+        "name": "product",
+        "type": "string",
+        "description": "Product you would represent."
+      },
+      {
+        "name": "program",
+        "type": "string",
+        "description": "Official name of the program."
+      },
+      {
+        "name": "program_type",
+        "type": "enum",
+        "values": ["ambassador", "champion", "fellows", "creator", "student"],
+        "description": "Kind of program."
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "description": "Official program page."
+      },
+      {
+        "name": "apply_url",
+        "type": "string | null",
+        "description": "Application form when separate from the program page."
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "values": ["open", "waitlist", "invite_only", "coming_soon", "closed"],
+        "description": "Whether the program takes applications."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "description": "What ambassadors do and what stands out about the program."
+      },
+      {
+        "name": "benefits",
+        "type": "string | null",
+        "values": [
+          "cash",
+          "credits",
+          "free_plan",
+          "event_funding",
+          "travel",
+          "swag",
+          "early_access",
+          "team_access",
+          "recognition"
+        ],
+        "description": "Comma-separated benefits. Filter by one value to match every program that has it. Null when none are published."
+      },
+      {
+        "name": "commitment",
+        "type": "string | null",
+        "description": "Time or output the program asks for, when published."
+      },
+      {
+        "name": "eligibility",
+        "type": "string | null",
+        "description": "Who can apply, when published."
+      },
+      {
+        "name": "last_verified",
+        "type": "date",
+        "description": "ISO date the program was last checked."
+      }
+    ],
+    "filters": [
+      {
+        "name": "program_type",
+        "type": "enum",
+        "values": ["ambassador", "champion", "fellows", "creator", "student"]
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "values": ["open", "waitlist", "invite_only", "coming_soon", "closed"]
+      },
+      {
+        "name": "benefits",
+        "type": "enum",
+        "values": [
+          "cash",
+          "credits",
+          "free_plan",
+          "event_funding",
+          "travel",
+          "swag",
+          "early_access",
+          "team_access",
+          "recognition"
+        ]
+      },
+      {
+        "name": "company",
+        "type": "string"
+      },
+      {
+        "name": "verified_after",
+        "type": "date"
+      }
+    ],
+    "sorts": ["company", "last_verified"]
+  },
+  {
+    "id": "founder-posts",
+    "access": "paid",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Platform and post id. Stable across updates."
+      },
+      {
+        "name": "dataset",
+        "type": "string",
+        "description": "Dataset id the row belongs to."
+      },
+      {
+        "name": "platform",
+        "type": "enum",
+        "values": ["x", "linkedin"],
+        "description": "Where it was posted."
+      },
+      {
+        "name": "author",
+        "type": "string",
+        "description": "Founder who posted it."
+      },
+      {
+        "name": "handle",
+        "type": "string",
+        "description": "Handle of the founder on the platform."
+      },
+      {
+        "name": "author_url",
+        "type": "string",
+        "description": "Profile URL."
+      },
+      {
+        "name": "followers",
+        "type": "number | null",
+        "description": "Followers of the founder. Null on LinkedIn."
+      },
+      {
+        "name": "audience_size",
+        "type": "string | null",
+        "values": ["under_10k", "10k_to_100k", "over_100k"],
+        "description": "Followers in three groups. Null on LinkedIn."
+      },
+      {
+        "name": "post_url",
+        "type": "string",
+        "description": "The original post."
+      },
+      {
+        "name": "posted_on",
+        "type": "date",
+        "description": "ISO date of the post."
+      },
+      {
+        "name": "hook",
+        "type": "string",
+        "description": "First line of the post."
+      },
+      {
+        "name": "excerpt",
+        "type": "string",
+        "description": "Start of the post, up to 280 characters."
+      },
+      {
+        "name": "hook_type",
+        "type": "enum",
+        "values": [
+          "announcement",
+          "bold_claim",
+          "story",
+          "number_result",
+          "how_to",
+          "contrarian",
+          "question",
+          "joke",
+          "problem"
+        ],
+        "description": "How the first line opens."
+      },
+      {
+        "name": "format",
+        "type": "enum",
+        "values": ["text", "image", "video", "carousel", "link"],
+        "description": "What the post carries besides text."
+      },
+      {
+        "name": "topic",
+        "type": "enum",
+        "values": [
+          "product",
+          "ai_tools",
+          "growth_marketing",
+          "founder_life",
+          "industry_opinion",
+          "business_strategy",
+          "building_engineering",
+          "hiring_team",
+          "fundraising"
+        ],
+        "description": "What the post is mainly about."
+      },
+      {
+        "name": "goal",
+        "type": "enum",
+        "values": [
+          "launch",
+          "authority",
+          "reach",
+          "social_proof",
+          "leads",
+          "community",
+          "hiring"
+        ],
+        "description": "What the post mainly does for its author."
+      },
+      {
+        "name": "likes",
+        "type": "number",
+        "description": "Likes, or reactions."
+      },
+      {
+        "name": "comments",
+        "type": "number",
+        "description": "Replies or comments."
+      },
+      {
+        "name": "reposts",
+        "type": "number",
+        "description": "Reposts, with quotes on X."
+      },
+      {
+        "name": "bookmarks",
+        "type": "number | null",
+        "description": "Bookmarks. Null on LinkedIn."
+      },
+      {
+        "name": "views",
+        "type": "number | null",
+        "description": "Views. Null on LinkedIn, which does not publish them."
+      },
+      {
+        "name": "vs_usual",
+        "type": "number",
+        "description": "How many times the founder's median recent post this one reached, by views on X and by reactions on LinkedIn."
+      },
+      {
+        "name": "why_it_worked",
+        "type": "string",
+        "description": "What in the writing or format likely helped. An AI model wrote it from the post and its numbers."
+      },
+      {
+        "name": "last_verified",
+        "type": "date",
+        "description": "ISO date the numbers were read."
+      }
+    ],
+    "filters": [
+      {
+        "name": "platform",
+        "type": "enum",
+        "values": ["x", "linkedin"]
+      },
+      {
+        "name": "hook_type",
+        "type": "enum",
+        "values": [
+          "announcement",
+          "bold_claim",
+          "story",
+          "number_result",
+          "how_to",
+          "contrarian",
+          "question",
+          "joke",
+          "problem"
+        ]
+      },
+      {
+        "name": "format",
+        "type": "enum",
+        "values": ["text", "image", "video", "carousel", "link"]
+      },
+      {
+        "name": "topic",
+        "type": "enum",
+        "values": [
+          "product",
+          "ai_tools",
+          "growth_marketing",
+          "founder_life",
+          "industry_opinion",
+          "business_strategy",
+          "building_engineering",
+          "hiring_team",
+          "fundraising"
+        ]
+      },
+      {
+        "name": "goal",
+        "type": "enum",
+        "values": [
+          "launch",
+          "authority",
+          "reach",
+          "social_proof",
+          "leads",
+          "community",
+          "hiring"
+        ]
+      },
+      {
+        "name": "audience_size",
+        "type": "enum",
+        "values": ["under_10k", "10k_to_100k", "over_100k"]
+      },
+      {
+        "name": "handle",
+        "type": "string"
+      },
+      {
+        "name": "min_vs_usual",
+        "type": "number"
+      },
+      {
+        "name": "min_likes",
+        "type": "number"
+      },
+      {
+        "name": "from_date",
+        "type": "date"
+      },
+      {
+        "name": "verified_after",
+        "type": "date"
+      }
+    ],
+    "sorts": ["vs_usual", "likes", "views", "posted_on"]
+  },
+  {
+    "id": "ugc-posts",
+    "access": "paid",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Opaque post ID."
+      },
+      {
+        "name": "platform",
+        "type": "enum",
+        "values": ["TikTok", "Instagram"],
+        "description": "Social platform."
+      },
+      {
+        "name": "brand",
+        "type": "string",
+        "description": "Featured brand."
+      },
+      {
+        "name": "industry",
+        "type": "string",
+        "description": "Brand industry."
+      },
+      {
+        "name": "style",
+        "type": "string",
+        "description": "Creative format, such as Talking head or Photo carousel."
+      },
+      {
+        "name": "hook_type",
+        "type": "string",
+        "description": "Opening hook pattern."
+      },
+      {
+        "name": "posted_on",
+        "type": "date",
+        "description": "Publication date (YYYY-MM-DD)."
+      },
+      {
+        "name": "language",
+        "type": "string | null",
+        "description": "Language code when known."
+      },
+      {
+        "name": "duration_sec",
+        "type": "number | null",
+        "description": "Video duration in seconds."
+      },
+      {
+        "name": "views",
+        "type": "number | null",
+        "description": "View count when available."
+      },
+      {
+        "name": "likes",
+        "type": "number",
+        "description": "Like count."
+      },
+      {
+        "name": "comments",
+        "type": "number | null",
+        "description": "Comment count."
+      },
+      {
+        "name": "saves",
+        "type": "number | null",
+        "description": "Save count."
+      },
+      {
+        "name": "shares",
+        "type": "number | null",
+        "description": "Share count."
+      },
+      {
+        "name": "opening_line",
+        "type": "string | null",
+        "description": "Opening line of the post."
+      },
+      {
+        "name": "summary",
+        "type": "string | null",
+        "description": "Short description of the creative."
+      },
+      {
+        "name": "caption",
+        "type": "string | null",
+        "description": "Caption accompanying the post."
+      },
+      {
+        "name": "transcript",
+        "type": "string | null",
+        "description": "Spoken words as plain text."
+      },
+      {
+        "name": "on_screen_text",
+        "type": "string | null",
+        "description": "Text detected in sampled frames of videos without speech transcripts."
+      },
+      {
+        "name": "slide_text",
+        "type": "string | null",
+        "description": "Carousel slide text in order, separated by newlines."
+      },
+      {
+        "name": "has_transcript",
+        "type": "boolean",
+        "description": "Whether a transcript is available."
+      },
+      {
+        "name": "has_on_screen_text",
+        "type": "boolean",
+        "description": "Whether sampled video text is available."
+      }
+    ],
+    "filters": [
+      {
+        "name": "platform",
+        "type": "enum",
+        "values": ["TikTok", "Instagram"]
+      },
+      {
+        "name": "brand",
+        "type": "string"
+      },
+      {
+        "name": "industry",
+        "type": "string"
+      },
+      {
+        "name": "style",
+        "type": "string"
+      },
+      {
+        "name": "hook_type",
+        "type": "string"
+      },
+      {
+        "name": "language",
+        "type": "string"
+      },
+      {
+        "name": "has_transcript",
+        "type": "boolean"
+      },
+      {
+        "name": "has_on_screen_text",
+        "type": "boolean"
+      },
+      {
+        "name": "min_views",
+        "type": "number"
+      },
+      {
+        "name": "min_likes",
+        "type": "number"
+      },
+      {
+        "name": "from_date",
+        "type": "date"
+      }
+    ],
+    "sorts": ["views", "likes", "posted_on", "saves", "shares"]
+  },
+  {
+    "id": "angel-investors",
+    "access": "free",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Slug of the investor's name. Stable across updates."
+      },
+      {
+        "name": "dataset",
+        "type": "string",
+        "description": "Dataset id the row belongs to."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Name of the investor."
+      },
+      {
+        "name": "location",
+        "type": "string | null",
+        "description": "City or country the investor is in, when published."
+      },
+      {
+        "name": "countries",
+        "type": "string | null",
+        "description": "Comma-separated countries the investor is based in."
+      },
+      {
+        "name": "based_in",
+        "type": "string | null",
+        "values": [
+          "us",
+          "canada",
+          "latam",
+          "europe",
+          "uk",
+          "india",
+          "asia",
+          "mena",
+          "africa",
+          "oceania"
+        ],
+        "description": "Comma-separated regions the investor is based in."
+      },
+      {
+        "name": "invests_in",
+        "type": "string | null",
+        "values": [
+          "global",
+          "us",
+          "canada",
+          "latam",
+          "europe",
+          "uk",
+          "india",
+          "asia",
+          "mena",
+          "africa",
+          "oceania"
+        ],
+        "description": "Comma-separated regions the investor backs startups in. Worldwide investors have global, not every region. Null when not known."
+      },
+      {
+        "name": "sectors",
+        "type": "string | null",
+        "values": [
+          "ai",
+          "web3",
+          "fintech",
+          "climate",
+          "health",
+          "biotech",
+          "devtools",
+          "b2b-saas",
+          "consumer",
+          "deeptech",
+          "hardware",
+          "robotics",
+          "open-source",
+          "security",
+          "edtech",
+          "gaming",
+          "marketplace",
+          "social-impact",
+          "defense"
+        ],
+        "description": "Comma-separated sectors. Filter by one value to match every investor that has it. Null when none are published."
+      },
+      {
+        "name": "stages",
+        "type": "string | null",
+        "values": ["idea", "pre-seed", "seed", "series-a", "growth"],
+        "description": "Comma-separated stages the investor backs. Null when none are published."
+      },
+      {
+        "name": "check_size",
+        "type": "string | null",
+        "description": "Typical check as published, in its own currency, such as $25K–$100K."
+      },
+      {
+        "name": "check_max_usd",
+        "type": "number | null",
+        "description": "Highest amount in check_size. Null when it is not published or not in US dollars."
+      },
+      {
+        "name": "pitch_route",
+        "type": "enum",
+        "values": ["direct", "network", "research_only"],
+        "description": "How to reach the investor: direct, through the network they belong to, or research_only when they have no known way to pitch."
+      },
+      {
+        "name": "network",
+        "type": "string | null",
+        "description": "Angel group or fund that takes the application."
+      },
+      {
+        "name": "portfolio",
+        "type": "string | null",
+        "description": "Comma-separated companies the investor backed. A selection, not all of them."
+      },
+      {
+        "name": "last_verified",
+        "type": "date",
+        "description": "ISO date the row was last updated."
+      }
+    ],
+    "filters": [
+      {
+        "name": "sectors",
+        "type": "enum",
+        "values": [
+          "ai",
+          "web3",
+          "fintech",
+          "climate",
+          "health",
+          "biotech",
+          "devtools",
+          "b2b-saas",
+          "consumer",
+          "deeptech",
+          "hardware",
+          "robotics",
+          "open-source",
+          "security",
+          "edtech",
+          "gaming",
+          "marketplace",
+          "social-impact",
+          "defense"
+        ]
+      },
+      {
+        "name": "stages",
+        "type": "enum",
+        "values": ["idea", "pre-seed", "seed", "series-a", "growth"]
+      },
+      {
+        "name": "invests_in",
+        "type": "enum",
+        "values": [
+          "global",
+          "us",
+          "canada",
+          "latam",
+          "europe",
+          "uk",
+          "india",
+          "asia",
+          "mena",
+          "africa",
+          "oceania"
+        ]
+      },
+      {
+        "name": "based_in",
+        "type": "enum",
+        "values": [
+          "us",
+          "canada",
+          "latam",
+          "europe",
+          "uk",
+          "india",
+          "asia",
+          "mena",
+          "africa",
+          "oceania"
+        ]
+      },
+      {
+        "name": "pitch_route",
+        "type": "enum",
+        "values": ["direct", "network", "research_only"]
+      },
+      {
+        "name": "network",
+        "type": "string"
+      },
+      {
+        "name": "portfolio",
+        "type": "string"
+      },
+      {
+        "name": "verified_after",
+        "type": "date"
+      }
+    ],
+    "sorts": ["name", "check_max_usd"]
+  }
+]

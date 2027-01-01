@@ -1,0 +1,20 @@
+name: Dataset contract
+
+# Not part of CI: a new dataset on the live service must not block an unrelated pull request.
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  matches-live-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-contract.mjs
